@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 from typing import Any, Protocol
 
 from .modelos import (
@@ -171,6 +172,26 @@ class CacheVTReal:
         return int(result.deleted_count)
 
 
+def _cumple(doc: dict[str, Any], campo: str, cond: Any) -> bool:
+    """Evalúa una condición Mongo sobre un campo (soporta rutas con punto)."""
+    valor: Any = doc
+    for parte in campo.split("."):
+        valor = valor.get(parte) if isinstance(valor, dict) else None
+    if not isinstance(cond, dict):
+        return bool(valor == cond)
+    if "$in" in cond:
+        return valor in cond["$in"]
+    if "$regex" in cond:
+        flags = re.IGNORECASE if "i" in str(cond.get("$options", "")) else 0
+        return valor is not None and re.search(cond["$regex"], str(valor), flags) is not None
+    ok = True
+    if "$gte" in cond:
+        ok = ok and valor is not None and valor >= cond["$gte"]
+    if "$lte" in cond:
+        ok = ok and valor is not None and valor <= cond["$lte"]
+    return ok
+
+
 class RepositorioDoble:
     """Repositorio in-memory para tests."""
 
@@ -186,15 +207,12 @@ class RepositorioDoble:
         return self._docs.get(message_id)
 
     def listar(self, filtro: dict[str, Any]) -> list[dict[str, Any]]:
-        """Lista simple: soporta filtros de igualdad directa."""
-        results = []
-        for doc in self._docs.values():
-            match = all(
-                doc.get(k) == v for k, v in filtro.items()
-            )
-            if match:
-                results.append(dict(doc))
-        return results
+        """Lista en memoria: igualdad, $in, $gte/$lte y $regex (subconjunto de Mongo)."""
+        return [
+            dict(doc)
+            for doc in self._docs.values()
+            if all(_cumple(doc, campo, cond) for campo, cond in filtro.items())
+        ]
 
     def borrar(self, message_id: str) -> bool:
         if message_id in self._docs:

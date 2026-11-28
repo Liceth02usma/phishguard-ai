@@ -67,7 +67,8 @@ def persistido_a_response(doc: dict[str, Any]) -> AnalisisResponse:
     modo_raw = doc.get("modo", "produccion")
     modo_api = cast(
         Literal["pegar", "eml", "muestra", "gmail"],
-        "pegar" if modo_raw in ("produccion", "dry_run") else modo_raw,
+        correo.get("modo_api")
+        or ("pegar" if modo_raw in ("produccion", "dry_run") else modo_raw),
     )
 
     return AnalisisResponse(

@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from .comunes import (
     Feedback,
@@ -49,6 +49,13 @@ class AnalisisPegarRequest(BaseModel):
     message_id: str | None = Field(default=None, description="ID del mensaje")
 
     model_config = {"populate_by_name": True}
+
+    @model_validator(mode="after")
+    def _exige_contenido(self) -> AnalisisPegarRequest:
+        """R2: un correo vacío no se analiza (antes daba 201 con análisis vacío)."""
+        if not any((self.raw, self.subject, self.text, self.html)):
+            raise ValueError("Se requiere contenido: raw, subject, text o html.")
+        return self
 
 
 class AnalisisMuestraRequest(BaseModel):

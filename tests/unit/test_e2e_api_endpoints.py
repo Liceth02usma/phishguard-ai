@@ -110,7 +110,7 @@ class TestE2EApiMuestra:
         try:
             resp = _post_analisis(client, {
                 "modo": "muestra",
-                "muestra": "phishing_clasico",
+                "muestra": "malicious",
                 "dry_run": True,
             })
             assert resp.status_code == 201
@@ -123,7 +123,7 @@ class TestE2EApiMuestra:
         try:
             resp = _post_analisis(client, {
                 "modo": "muestra",
-                "muestra": "phishing_clasico",
+                "muestra": "malicious",
                 "dry_run": True,
             })
             data = resp.json()

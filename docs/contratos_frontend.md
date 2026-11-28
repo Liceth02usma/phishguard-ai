@@ -28,6 +28,11 @@ Todo error (≠ 2xx) tiene esta forma:
 | 500 | ERROR_INTERNO | error no controlado |
 | 503 | SERVICIO_NO_DISPONIBLE | servicio externo caído, o `POST /api/jobs/gmail/run` sin credenciales de Gmail |
 
+**Excepciones al envelope (el front debe tolerarlas):**
+- Una ruta con `..` en el id (p. ej. `/api/analyses/..%2F..`) responde 404 con `{"detail":"Not Found"}` (respuesta de FastAPI, no del envelope).
+- JSON anidado a profundidad ~2000 responde 500 `ERROR_INTERNO` (sin filtrar trazas).
+- El rechazo por tamaño de cuerpo `413 ENTRADA_GRANDE` solo está documentado para EML; un `pegar` muy grande hoy no se rechaza (ver límites abajo).
+
 ## Enums
 
 | Campo | Valores |
@@ -184,6 +189,31 @@ Estado tras la reparación (local, pendiente de desplegar):
 | 8 | Jobs Gmail miente con `iniciado` | Corregido: 503 sin credenciales; `GET` refleja `ultimo_ciclo` y `fallidos` reales |
 | 9 | CSV ignora filtros | Corregido: mismos filtros que la lista |
 | 10 | Análisis en memoria en Render | Corregido: con `MONGODB_ATLAS_CLUSTER_URI` se usa MongoDB real |
+
+## Comportamientos conocidos (QA adversarial, 2026-11-28)
+
+Probado contra la app local con repos en memoria. Los puntos marcados **Pendiente** están
+en el plan de correcciones; el front debe asumir el comportamiento actual hasta que se corrijan.
+
+| Área | Comportamiento actual | Estado | Qué hace el front |
+|---|---|---|---|
+| `pegar` con texto grande sin espacios | Tiempo cuadrático: 10 KB 0.27 s, 20 KB 0.73 s, 40 KB 2.7 s (regex `CORREO_PATRON` sin `@`) | Pendiente (alta) | Limitar el texto a **≤ 20 KB** en la UI |
+| `pegar` sin tope de tamaño | Un asunto de 2 MB se acepta (201) tras ~4 s | Pendiente (alta) | Igual que arriba |
+| EML pequeño con HTML | Un correo de ~200 bytes tardó 42 s en responder (causa no verificada; sospecha: llamada de red sin respuesta) | Pendiente (alta) | Mostrar spinner y timeout de 60 s |
+| EML basura o vacío | Responde 201 con `modo: "eml"`, asunto `EML: x.eml` | Pendiente (media) | Validar en el cliente que el archivo sea `.eml` no vacío |
+| Rotar `X-API-Key` falsa | Cada clave distinta tiene su propio cupo, así que no aparece 429; el limitador guarda una entrada por clave sin límite de memoria | Pendiente (baja) | Ninguno; con clave válida el límite de 30/min sí aplica |
+| Fórmulas en CSV | Un asunto con `=`, `+`, `-` o `@` al inicio se escapa con `'`; con TAB o CR delante no se escapa | Pendiente (media) | No abrir el CSV en Excel sin revisar; no confiar en el escape |
+| `message_id` repetido en `pegar` | Devuelve el mismo `id` con 201 (no crea un duplicado) | Observado | Tratar el 201 como idempotente |
+| `orden` en listado y CSV | Sin efecto | Pendiente (baja) | No enviarlo |
+| `pagina` muy grande | `pagina: 1e30` → 200 con `items: []` | Observado | Ninguno |
+| Campos extra en `pegar` (`score_final`, `veredicto`) | Se ignoran: el resultado no cambia | Verificado | Ninguno; no enviarlos |
+| Script o HTML en `text`/`html` | Se guarda el texto sin etiquetas (`alert(1)` queda como texto) | Verificado | Escapar siempre al mostrar |
+
+**Límites que el front debe aplicar hoy:**
+- `pegar`: asunto ≤ 200 caracteres, cuerpo (`text` o `html`) ≤ 20 KB.
+- `q` ≤ 200 caracteres; `orden` ≤ 50 caracteres (y no se envía).
+- `limite` 1–50; `pagina` ≥ 1.
+- Espera máxima de la petición: 60 s.
 
 ## Estado de Gmail
 

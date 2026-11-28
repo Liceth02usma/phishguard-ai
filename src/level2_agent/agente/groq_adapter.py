@@ -19,7 +19,7 @@ from src.level2_agent.agente.modelos import (
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 """Base URL de la API de Groq (compatible con OpenAI)."""
 
-GROQ_MODELO_DEFAULT = "llama-3.3-70b-versatile"
+GROQ_MODELO_DEFAULT = "openai/gpt-oss-120b"
 """Modelo por defecto de Groq."""
 
 

@@ -12,6 +12,7 @@ import json
 import os
 import re
 import time
+import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -20,6 +21,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import StreamingResponse
 from src.api.analisis_conversor import (
     _detalle_persistible,
+    _verificar_tamano_pegar,
     analizar_adjuntos_eml,
     headers_como_dict,
     persistido_a_response,
@@ -29,6 +31,8 @@ from src.api.config import (
     LIMITE_PAGINACION_DEFAULT,
     LIMITE_PAGINACION_MAX,
     MULTIPART_MAX_BYTES,
+    PAGINA_MAX,
+    PEGAR_MAX_BYTES,
 )
 from src.api.csv_export import generar_csv
 from src.api.deps import APIKeyDep, CacheVTDep, RepoDep
@@ -50,6 +54,7 @@ from src.level2_agent.normalizacion.limites import LIMITE_CARACTERES_TEXTO
 from src.level2_agent.persistencia.borrado import borrar_analisis
 from src.level2_agent.persistencia.guardado import guardar_analisis
 from src.level2_agent.persistencia.modelos import AnalisisPersistido
+from starlette.concurrency import run_in_threadpool
 
 router = APIRouter(prefix="/analyses", tags=["Analisis"])
 
@@ -85,6 +90,17 @@ async def post_analyses(
         # con remitente="(eml)" y sin cabeceras, así que el mismo correo
         # daba resultados distintos en modo pegar y en modo eml.
         eml = parsear_eml(contenido)
+        if eml.remitente == "(desconocido)" and eml.asunto == "(sin asunto)":
+            # Sin cabeceras From ni Subject no es un correo: no crear un análisis vacío.
+            raise RequestValidationError(
+                [
+                    {
+                        "loc": ["body", "archivo"],
+                        "msg": "El archivo no es un correo EML válido.",
+                        "type": "value_error",
+                    }
+                ]
+            )
         nombre_archivo = getattr(archivo, "filename", None) or "(sin nombre)"
         if eml.asunto and eml.asunto != "(sin asunto)":
             asunto = eml.asunto
@@ -99,6 +115,8 @@ async def post_analyses(
         adjuntos_resp: list[AdjuntoResponse] = analizar_adjuntos_eml(contenido)
     else:
         # JSON body (pegar o muestra)
+        if len(await request.body()) > PEGAR_MAX_BYTES:
+            raise EntradaGrandeError("La solicitud excede 1 MB.")
         try:
             body_raw = await request.json()
             if body_raw.get("modo") == "muestra":
@@ -107,10 +125,12 @@ async def post_analyses(
                 )
             else:
                 body = AnalisisPegarRequest(**body_raw)
-        except (ValueError, TypeError, AttributeError) as exc:  # R1: JSON/Pydantic inválido
+        except (ValueError, TypeError, AttributeError, RecursionError) as exc:  # R1
             raise RequestValidationError(
                 [{"loc": ["body"], "msg": str(exc), "type": "value_error"}]
             ) from exc
+        if isinstance(body, AnalisisPegarRequest):
+            _verificar_tamano_pegar(body)
         dry_run = body.dry_run
         t0 = time.monotonic()
         if isinstance(body, AnalisisMuestraRequest):
@@ -165,7 +185,8 @@ async def post_analyses(
             headers=headers_json,
             cabeceras=cabeceras_list,
         )
-        report = analyze_email(email_data)
+        # Síncrono y lento (RDAP, LLM con reintentos): en hilo para no bloquear el loop.
+        report = await run_in_threadpool(analyze_email, email_data)
         veredicto = report.veredicto
         score = int(report.score_final or report.score_clasificador or 0)
         resumen = report.resumen
@@ -201,7 +222,8 @@ async def post_analyses(
         severidad = "Medio"
 
     duracion_ms = int((time.monotonic() - t0) * 1000)
-    msg_id = f"api_{int(time.monotonic()*1000)}"
+    # uuid, no la hora: monotonic() en ms colisionaba y sobrescribía análisis previos.
+    msg_id = f"api_{uuid.uuid4().hex[:16]}"
 
     # Persistir
     ahora = datetime.now(tz=UTC)
@@ -377,8 +399,7 @@ async def list_analyses(
     q: str | None = Query(default=None, max_length=200),
     desde: datetime | None = Query(default=None),
     hasta: datetime | None = Query(default=None),
-    orden: str | None = Query(default=None, max_length=50),
-    pagina: int = Query(default=1, ge=1),
+    pagina: int = Query(default=1, ge=1, le=PAGINA_MAX),
     limite: int = Query(
         default=LIMITE_PAGINACION_DEFAULT, ge=1, le=LIMITE_PAGINACION_MAX
     ),
@@ -405,7 +426,6 @@ async def export_csv(
     q: str | None = Query(default=None, max_length=200),
     desde: datetime | None = Query(default=None),
     hasta: datetime | None = Query(default=None),
-    orden: str | None = Query(default=None, max_length=50),
 ) -> StreamingResponse:
     """Exportación CSV (FR-004, AC-API-08), con los mismos filtros que la lista (R7)."""
     docs = repo.listar(_filtro(veredicto, severidad, q, desde, hasta))

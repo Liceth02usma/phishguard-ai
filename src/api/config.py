@@ -1,4 +1,4 @@
-"""Configuración de la API REST (spec 012, M14).
+﻿"""Configuración de la API REST (spec 012, M14).
 
 Settings cargadas desde variables de entorno.
 Constantes de rate limit, CSV, paginación, etc.
@@ -15,6 +15,9 @@ API_KEY_ENV: str = "API_KEY"
 
 # --- Rate limiting ---
 RATE_LIMIT_POR_MINUTO: Final[int] = 30
+
+RATE_LIMIT_MAX_CLAVES: Final[int] = 10_000
+"""Tope de claves (API key + IP) en memoria; se podan las inactivas al alcanzarlo."""
 """FR-003: 30 análisis por minuto por clave e IP."""
 
 # --- CSV ---
@@ -33,12 +36,25 @@ MULTIPART_MAX_MB: Final[int] = 25
 
 MULTIPART_MAX_BYTES: Final[int] = MULTIPART_MAX_MB * 1024 * 1024
 
+# --- Pegar (JSON) ---
+PEGAR_MAX_BYTES: Final[int] = 1_000_000
+"""Tope del cuerpo JSON crudo de POST /api/analyses (antes de parsear)."""
+
+PEGAR_MAX_ASUNTO: Final[int] = 998
+"""Máximo de caracteres del asunto en modo pegar (límite RFC 5322 de EmailData)."""
+
+PEGAR_MAX_CUERPO: Final[int] = 20_000
+"""Máximo de caracteres de raw + text + html en modo pegar (el enmascarado es O(n))."""
+
 # --- Paginación ---
 LIMITE_PAGINACION_MAX: Final[int] = 50
 """FR-001: máximo por página."""
 
 LIMITE_PAGINACION_DEFAULT: Final[int] = 50
 """Default por página."""
+
+PAGINA_MAX: Final[int] = 10_000
+"""Página máxima (evita números absurdos sin resultado)."""
 
 # --- API ---
 API_PREFIX: Final[str] = "/api"

@@ -1,0 +1,1688 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PhishGuard-AI API",
+    "description": "API REST de PhishGuard-AI para el frontend (spec 012).",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "Salud"
+        ],
+        "summary": "Get Health",
+        "description": "Estado del servicio (sin X-API-Key).",
+        "operationId": "get_health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Get Health Api Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/integraciones": {
+      "get": {
+        "tags": [
+          "Integraciones"
+        ],
+        "summary": "Get Integraciones",
+        "description": "Estado de Mongo, VT, modelo y Gmail (sin claves).",
+        "operationId": "get_integraciones_api_integraciones_get",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Integraciones Api Integraciones Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/samples": {
+      "get": {
+        "tags": [
+          "Muestras"
+        ],
+        "summary": "Get Samples",
+        "description": "Casos de ejemplo precargados para el modo muestra.",
+        "operationId": "get_samples_api_samples_get",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MuestraResponse"
+                  },
+                  "title": "Response Get Samples Api Samples Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analyses": {
+      "post": {
+        "tags": [
+          "Analisis"
+        ],
+        "summary": "Post Analyses",
+        "description": "Analizar un correo (modos pegar, muestra y eml; AC-API-03 dry_run default).",
+        "operationId": "post_analyses_api_analyses_post",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalisisResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Analisis"
+        ],
+        "summary": "List Analyses",
+        "description": "Lista paginada de análisis con filtros.",
+        "operationId": "list_analyses_api_analyses_get",
+        "parameters": [
+          {
+            "name": "veredicto",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "malicioso",
+                      "sospechoso",
+                      "revision_manual",
+                      "sin_indicadores"
+                    ],
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Veredicto"
+            }
+          },
+          {
+            "name": "severidad",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "Critico",
+                      "Alto",
+                      "Medio",
+                      "Bajo"
+                    ],
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Severidad"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hasta"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 1,
+              "default": 1,
+              "title": "Pagina"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limite"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalisisPaginadoResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analyses/export.csv": {
+      "get": {
+        "tags": [
+          "Analisis"
+        ],
+        "summary": "Export Csv",
+        "description": "Exportación CSV (FR-004, AC-API-08), con los mismos filtros que la lista (R7).",
+        "operationId": "export_csv_api_analyses_export_csv_get",
+        "parameters": [
+          {
+            "name": "veredicto",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "malicioso",
+                      "sospechoso",
+                      "revision_manual",
+                      "sin_indicadores"
+                    ],
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Veredicto"
+            }
+          },
+          {
+            "name": "severidad",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "Critico",
+                      "Alto",
+                      "Medio",
+                      "Bajo"
+                    ],
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Severidad"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hasta"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analyses/{id}": {
+      "get": {
+        "tags": [
+          "Analisis"
+        ],
+        "summary": "Get Analyses By Id",
+        "description": "Detalle de un análisis.",
+        "operationId": "get_analyses_by_id_api_analyses__id__get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalisisResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Analisis"
+        ],
+        "summary": "Delete Analyses",
+        "description": "Borrado de análisis + caché VT (FR-005).",
+        "operationId": "delete_analyses_api_analyses__id__delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analyses/{id}/feedback": {
+      "patch": {
+        "tags": [
+          "Analisis"
+        ],
+        "summary": "Patch Feedback",
+        "description": "Retroalimentación del análisis.",
+        "operationId": "patch_feedback_api_analyses__id__feedback_patch",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalisisResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/metrics/summary": {
+      "get": {
+        "tags": [
+          "Metricas"
+        ],
+        "summary": "Get Metrics Summary",
+        "description": "KPI del tablero para un rango (AC-API-05).",
+        "operationId": "get_metrics_summary_api_metrics_summary_get",
+        "parameters": [
+          {
+            "name": "rango",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "7d",
+                "30d",
+                "90d"
+              ],
+              "type": "string",
+              "description": "Rango de métricas (7d, 30d, 90d)",
+              "title": "Rango"
+            },
+            "description": "Rango de métricas (7d, 30d, 90d)"
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricasResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/jobs/gmail": {
+      "get": {
+        "tags": [
+          "Jobs"
+        ],
+        "summary": "Get Jobs Gmail",
+        "description": "Estado del poller.",
+        "operationId": "get_jobs_gmail_api_jobs_gmail_get",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Jobs Gmail Api Jobs Gmail Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/jobs/gmail/run": {
+      "post": {
+        "tags": [
+          "Jobs"
+        ],
+        "summary": "Post Jobs Gmail Run",
+        "description": "Forzar un ciclo del poller en background (Art. V.8: sin roles).",
+        "operationId": "post_jobs_gmail_run_api_jobs_gmail_run_post",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Post Jobs Gmail Run Api Jobs Gmail Run Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AccionResponse": {
+        "properties": {
+          "ejecutada": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ejecutada",
+            "description": "Acción ejecutada"
+          },
+          "simulada": {
+            "type": "boolean",
+            "title": "Simulada",
+            "description": "True si dry_run",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "AccionResponse",
+        "description": "Acción ejecutada o simulada."
+      },
+      "AdjuntoResponse": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "title": "Nombre",
+            "description": "Nombre del archivo"
+          },
+          "tipo_real": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo Real",
+            "description": "Tipo MIME real"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256",
+            "description": "SHA-256 del archivo"
+          },
+          "tamano": {
+            "type": "integer",
+            "title": "Tamano",
+            "description": "Tamaño en bytes"
+          },
+          "reputacion": {
+            "type": "string",
+            "enum": [
+              "maliciosa",
+              "sospechosa",
+              "limpia",
+              "desconocida"
+            ],
+            "title": "Reputacion",
+            "description": "Reputación VT"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "sha256",
+          "tamano",
+          "reputacion"
+        ],
+        "title": "AdjuntoResponse",
+        "description": "Adjunto con hash y reputación."
+      },
+      "AnalisisPaginadoResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AnalisisResponse"
+            },
+            "type": "array",
+            "title": "Items",
+            "description": "Página de resultados"
+          },
+          "pagina": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Pagina",
+            "description": "Página actual"
+          },
+          "limite": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Limite",
+            "description": "Tamaño de página"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total",
+            "description": "Total de resultados"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pagina",
+          "limite",
+          "total"
+        ],
+        "title": "AnalisisPaginadoResponse",
+        "description": "Lista paginada de análisis."
+      },
+      "AnalisisResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "ID del análisis"
+          },
+          "origen": {
+            "type": "string",
+            "enum": [
+              "gmail",
+              "api",
+              "seed"
+            ],
+            "title": "Origen",
+            "description": "Origen"
+          },
+          "modo": {
+            "type": "string",
+            "enum": [
+              "pegar",
+              "eml",
+              "muestra",
+              "gmail"
+            ],
+            "title": "Modo",
+            "description": "Modo de creación"
+          },
+          "creado_en": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Creado En",
+            "description": "Timestamp"
+          },
+          "duracion_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Duracion Ms",
+            "description": "Duración en ms"
+          },
+          "correo": {
+            "$ref": "#/components/schemas/CorreoResponse",
+            "description": "Correo enmascarado"
+          },
+          "resultado": {
+            "$ref": "#/components/schemas/ResultadoResponse",
+            "description": "Resultado"
+          },
+          "accion": {
+            "$ref": "#/components/schemas/AccionResponse",
+            "description": "Acción"
+          },
+          "retroalimentacion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "confirmado",
+                  "falso_positivo"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retroalimentacion",
+            "description": "Feedback del usuario"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "origen",
+          "modo",
+          "creado_en",
+          "duracion_ms",
+          "correo",
+          "resultado",
+          "accion"
+        ],
+        "title": "AnalisisResponse",
+        "description": "Respuesta estándar de análisis (§14.2)."
+      },
+      "AutenticacionResponse": {
+        "properties": {
+          "spf": {
+            "type": "string",
+            "title": "Spf",
+            "description": "Resultado SPF"
+          },
+          "dkim": {
+            "type": "string",
+            "title": "Dkim",
+            "description": "Resultado DKIM"
+          },
+          "dmarc": {
+            "type": "string",
+            "title": "Dmarc",
+            "description": "Resultado DMARC"
+          }
+        },
+        "type": "object",
+        "required": [
+          "spf",
+          "dkim",
+          "dmarc"
+        ],
+        "title": "AutenticacionResponse",
+        "description": "Estados SPF/DKIM/DMARC."
+      },
+      "BanderaResponse": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo",
+            "description": "Código de la bandera"
+          },
+          "severidad": {
+            "type": "string",
+            "title": "Severidad",
+            "description": "Severidad"
+          },
+          "puntos": {
+            "type": "integer",
+            "title": "Puntos",
+            "description": "Puntos"
+          },
+          "detalle": {
+            "type": "string",
+            "title": "Detalle",
+            "description": "Detalle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "severidad",
+          "puntos",
+          "detalle"
+        ],
+        "title": "BanderaResponse",
+        "description": "Bandera de cabeceras."
+      },
+      "CorreoResponse": {
+        "properties": {
+          "remitente": {
+            "type": "string",
+            "title": "Remitente",
+            "description": "Remitente enmascarado"
+          },
+          "asunto": {
+            "type": "string",
+            "title": "Asunto",
+            "description": "Asunto"
+          },
+          "cuerpo_enmascarado": {
+            "type": "string",
+            "title": "Cuerpo Enmascarado",
+            "description": "Cuerpo enmascarado",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "remitente",
+          "asunto"
+        ],
+        "title": "CorreoResponse",
+        "description": "Correo enmascarado (siempre PII protegida, Art. V.4)."
+      },
+      "FeedbackRequest": {
+        "properties": {
+          "feedback": {
+            "type": "string",
+            "enum": [
+              "confirmado",
+              "falso_positivo"
+            ],
+            "title": "Feedback",
+            "description": "Feedback del usuario"
+          }
+        },
+        "type": "object",
+        "required": [
+          "feedback"
+        ],
+        "title": "FeedbackRequest",
+        "description": "PATCH /analyses/{id}/feedback body."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "IndicadorFrecuente": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo",
+            "description": "Código"
+          },
+          "descripcion": {
+            "type": "string",
+            "title": "Descripcion",
+            "description": "Descripción",
+            "default": ""
+          },
+          "frecuencia": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Frecuencia",
+            "description": "Frecuencia"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "frecuencia"
+        ],
+        "title": "IndicadorFrecuente",
+        "description": "Indicador frecuente."
+      },
+      "IndicadorResponse": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo",
+            "description": "Código del indicador"
+          },
+          "descripcion": {
+            "type": "string",
+            "title": "Descripcion",
+            "description": "Descripción humana"
+          },
+          "peso": {
+            "type": "number",
+            "title": "Peso",
+            "description": "Peso del indicador"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "descripcion",
+          "peso"
+        ],
+        "title": "IndicadorResponse",
+        "description": "Indicador de phishing."
+      },
+      "MetricasResponse": {
+        "properties": {
+          "rango": {
+            "type": "string",
+            "enum": [
+              "7d",
+              "30d",
+              "90d"
+            ],
+            "title": "Rango",
+            "description": "Rango de las métricas"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total",
+            "description": "Total análisis"
+          },
+          "por_veredicto": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Por Veredicto",
+            "description": "Conteo por veredicto"
+          },
+          "por_ruta": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Por Ruta",
+            "description": "Conteo por ruta"
+          },
+          "pct_sin_modelo": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Pct Sin Modelo",
+            "description": "% sin modelo"
+          },
+          "duracion_media_ms": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Duracion Media Ms",
+            "description": "Duración media"
+          },
+          "por_dia": {
+            "items": {
+              "$ref": "#/components/schemas/PorDiaResponse"
+            },
+            "type": "array",
+            "title": "Por Dia",
+            "description": "Desglose por día"
+          },
+          "indicadores_frecuentes": {
+            "items": {
+              "$ref": "#/components/schemas/IndicadorFrecuente"
+            },
+            "type": "array",
+            "title": "Indicadores Frecuentes",
+            "description": "Top 10 indicadores"
+          },
+          "tasa_falsos_positivos": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tasa Falsos Positivos",
+            "description": "Tasa FP (None sin retroalimentación)"
+          },
+          "consultas_vt": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Consultas Vt",
+            "default": 0
+          },
+          "aciertos_cache_pct": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Aciertos Cache Pct",
+            "default": 0.0
+          },
+          "revision_manual_total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Revision Manual Total",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "rango",
+          "total",
+          "pct_sin_modelo",
+          "duracion_media_ms"
+        ],
+        "title": "MetricasResponse",
+        "description": "Respuesta de GET /metrics/summary."
+      },
+      "MuestraResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "ID de la muestra"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre",
+            "description": "Nombre"
+          },
+          "descripcion": {
+            "type": "string",
+            "title": "Descripcion",
+            "description": "Descripción"
+          },
+          "contenido": {
+            "type": "string",
+            "title": "Contenido",
+            "description": "Texto del correo de ejemplo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "descripcion",
+          "contenido"
+        ],
+        "title": "MuestraResponse",
+        "description": "Muestra para el modo muestra [PROPUESTA]."
+      },
+      "PorDiaResponse": {
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha",
+            "description": "Fecha del día"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total",
+            "description": "Total del día"
+          },
+          "malicioso": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Malicioso",
+            "default": 0
+          },
+          "sospechoso": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Sospechoso",
+            "default": 0
+          },
+          "revision_manual": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Revision Manual",
+            "default": 0
+          },
+          "sin_indicadores": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Sin Indicadores",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "fecha",
+          "total"
+        ],
+        "title": "PorDiaResponse",
+        "description": "Un día del desglose por día."
+      },
+      "ResultadoResponse": {
+        "properties": {
+          "score": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Score",
+            "description": "Score final 0-100"
+          },
+          "score_genetico": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score Genetico",
+            "description": "Score genético"
+          },
+          "ruta": {
+            "type": "string",
+            "enum": [
+              "reglas",
+              "heuristica",
+              "ia"
+            ],
+            "title": "Ruta",
+            "description": "Ruta de decisión"
+          },
+          "es_phishing": {
+            "type": "boolean",
+            "title": "Es Phishing",
+            "description": "Compatibilidad legado"
+          },
+          "veredicto": {
+            "type": "string",
+            "enum": [
+              "malicioso",
+              "sospechoso",
+              "revision_manual",
+              "sin_indicadores"
+            ],
+            "title": "Veredicto",
+            "description": "Veredicto canónico"
+          },
+          "nivel_severidad": {
+            "type": "string",
+            "enum": [
+              "Critico",
+              "Alto",
+              "Medio",
+              "Bajo"
+            ],
+            "title": "Nivel Severidad",
+            "description": "Nivel de severidad"
+          },
+          "resumen": {
+            "type": "string",
+            "title": "Resumen",
+            "description": "Resumen"
+          },
+          "analisis_tecnico": {
+            "type": "string",
+            "title": "Analisis Tecnico",
+            "description": "Análisis técnico",
+            "default": ""
+          },
+          "justificacion_veredicto": {
+            "type": "string",
+            "title": "Justificacion Veredicto",
+            "description": "Justificación",
+            "default": ""
+          },
+          "indicadores": {
+            "items": {
+              "$ref": "#/components/schemas/IndicadorResponse"
+            },
+            "type": "array",
+            "title": "Indicadores",
+            "description": "Indicadores"
+          },
+          "banderas": {
+            "items": {
+              "$ref": "#/components/schemas/BanderaResponse"
+            },
+            "type": "array",
+            "title": "Banderas",
+            "description": "Banderas"
+          },
+          "reglas_aplicadas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reglas Aplicadas",
+            "description": "Reglas R1-R5"
+          },
+          "verificaciones_incompletas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Verificaciones Incompletas",
+            "description": "Verificaciones incompletas"
+          },
+          "autenticacion": {
+            "$ref": "#/components/schemas/AutenticacionResponse",
+            "description": "Autenticación"
+          },
+          "urls": {
+            "items": {
+              "$ref": "#/components/schemas/UrlResponse"
+            },
+            "type": "array",
+            "title": "Urls",
+            "description": "URLs"
+          },
+          "adjuntos": {
+            "items": {
+              "$ref": "#/components/schemas/AdjuntoResponse"
+            },
+            "type": "array",
+            "title": "Adjuntos",
+            "description": "Adjuntos"
+          },
+          "version_pesos": {
+            "type": "string",
+            "title": "Version Pesos",
+            "description": "Versión pesos",
+            "default": "v1"
+          },
+          "version_modelo": {
+            "type": "string",
+            "title": "Version Modelo",
+            "description": "Versión modelo",
+            "default": "indeterminada"
+          },
+          "ticket": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TicketResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ticket Jira"
+          }
+        },
+        "type": "object",
+        "required": [
+          "score",
+          "ruta",
+          "es_phishing",
+          "veredicto",
+          "nivel_severidad",
+          "resumen"
+        ],
+        "title": "ResultadoResponse",
+        "description": "Resultado del análisis."
+      },
+      "TicketResponse": {
+        "properties": {
+          "clave": {
+            "type": "string",
+            "title": "Clave",
+            "description": "Key del ticket"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "description": "URL del ticket"
+          }
+        },
+        "type": "object",
+        "required": [
+          "clave",
+          "url"
+        ],
+        "title": "TicketResponse",
+        "description": "Ticket Jira vinculado."
+      },
+      "UrlResponse": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "description": "URL"
+          },
+          "reputacion": {
+            "type": "string",
+            "enum": [
+              "maliciosa",
+              "sospechosa",
+              "limpia",
+              "desconocida"
+            ],
+            "title": "Reputacion",
+            "description": "Reputación VT"
+          },
+          "detalle_vt": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detalle Vt",
+            "description": "Stats VT"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "reputacion"
+        ],
+        "title": "UrlResponse",
+        "description": "URL con reputación."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

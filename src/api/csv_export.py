@@ -18,7 +18,8 @@ def _escapar_celda(valor: str) -> str:
 
     Si la celda empieza con =, +, - o @, se prepone '.
     """
-    if valor and valor[0] in CSV_PREFIJOS_PELIGROSOS:
+    # lstrip: TAB/CR/espacios delante no deben ocultar la fórmula.
+    if valor.lstrip()[:1] in CSV_PREFIJOS_PELIGROSOS:
         return f"'{valor}"
     return valor
 

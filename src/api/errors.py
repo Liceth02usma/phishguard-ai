@@ -82,13 +82,13 @@ class NoEncontradoError(APIError):
 
 
 class EntradaGrandeError(APIError):
-    """413: entrada mayor de 25 MB."""
+    """413: entrada demasiado grande (EML > 25 MB o pegar fuera de límites)."""
 
-    def __init__(self) -> None:
+    def __init__(self, mensaje: str = "El archivo excede el límite de 25 MB.") -> None:
         super().__init__(
             status_code=413,
             codigo="ENTRADA_GRANDE",
-            mensaje="El archivo excede el límite de 25 MB.",
+            mensaje=mensaje,
         )
 
 

@@ -1,4 +1,4 @@
-"""Conversores y utilidades del endpoint de análisis (spec 012).
+﻿"""Conversores y utilidades del endpoint de análisis (spec 012).
 
 Viven fuera de ``routers/analisis.py`` porque la compuerta
 ``longitud_archivos`` (Art. VI) limita cada fichero de ``src/`` a
@@ -11,8 +11,16 @@ import json
 from datetime import UTC, datetime
 from typing import Any, Literal, cast
 
+from fastapi.exceptions import RequestValidationError
+from src.api.config import PEGAR_MAX_ASUNTO, PEGAR_MAX_CUERPO
 from src.api.eml_parser import extraer_adjuntos_eml
-from src.api.schemas.analisis import AdjuntoResponse, AnalisisResponse, ResultadoResponse
+from src.api.errors import EntradaGrandeError
+from src.api.schemas.analisis import (
+    AdjuntoResponse,
+    AnalisisPegarRequest,
+    AnalisisResponse,
+    ResultadoResponse,
+)
 from src.level2_agent.decision.modelos import Ruta
 from src.level2_agent.models import SCORE_UMBRAL_ALTO, SCORE_UMBRAL_BAJO
 from src.level2_agent.normalizacion.enmascarado import enmascarar_texto
@@ -148,3 +156,20 @@ def analizar_adjuntos_eml(contenido: bytes) -> list[AdjuntoResponse]:
             # Degradación: adjunto no analizable → omitir
             pass
     return resultado
+
+
+def _verificar_tamano_pegar(body: AnalisisPegarRequest) -> None:
+    """413 si el asunto o el cuerpo exceden los topes de modo pegar (contrato front)."""
+    if len(body.subject or "") > PEGAR_MAX_ASUNTO:
+        raise RequestValidationError(
+            [
+                {
+                    "loc": ["body", "subject"],
+                    "msg": f"Máximo {PEGAR_MAX_ASUNTO} caracteres.",
+                    "type": "string_too_long",
+                }
+            ]
+        )
+    cuerpo = sum(len(x or "") for x in (body.raw, body.text, body.html))
+    if cuerpo > PEGAR_MAX_CUERPO:
+        raise EntradaGrandeError(f"El cuerpo supera {PEGAR_MAX_CUERPO} caracteres.")

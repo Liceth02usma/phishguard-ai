@@ -1,4 +1,4 @@
-"""FastAPI application factory (spec 012, M14).
+﻿"""FastAPI application factory (spec 012, M14).
 
 create_app() → FastAPI con routers, middleware, exception handlers.
 """
@@ -12,9 +12,11 @@ from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .config import API_PREFIX, get_cors_origins
 from .errors import APIError, ErrorDetail, ErrorEnvelope
@@ -83,6 +85,18 @@ def create_app() -> FastAPI:
             status_code=exc.status_code,
             content=error.model_dump(),
         )
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error_handler(
+        request: Request, exc: StarletteHTTPException
+    ) -> Response:
+        """404 de ruta inexistente con el mismo envelope que el resto de errores."""
+        if exc.status_code != 404:
+            return await http_exception_handler(request, exc)
+        error = ErrorEnvelope(
+            error=ErrorDetail(codigo="NO_ENCONTRADO", mensaje="Ruta no encontrada.")
+        )
+        return JSONResponse(status_code=404, content=error.model_dump())
 
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(

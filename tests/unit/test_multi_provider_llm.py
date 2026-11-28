@@ -72,10 +72,12 @@ class TestFactory:
         finally:
             del os.environ["LLM_PROVEEDOR"]
 
-    def test_default_es_gemini(self) -> None:
-        """Sin LLM_PROVEEDOR, el default es gemini."""
+    def test_default_es_gemini(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Sin LLM_PROVEEDOR, el default es gemini (sin respaldo Groq si no hay clave)."""
         from src.level2_agent.agente.factory import crear_modelo
         from src.level2_agent.agente.gemini_adapter import GeminiAdapter
+
+        monkeypatch.delenv("GROQ_API_KEY", raising=False)
 
         os.environ.pop("LLM_PROVEEDOR", None)
         modelo = crear_modelo()

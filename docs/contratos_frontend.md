@@ -1,7 +1,12 @@
 # Contratos API — PhishGuard-AI (frontend)
 
-Base URL (deploy): `https://phishguard-ai-vos4.onrender.com`
-Prefijo de rutas: `/api`. OpenAPI en vivo: `GET /openapi.json`.
+- **Front desplegado:** https://phishing-front.pages.dev/
+- **API (backend) desplegada:** `https://phishguard-ai-vos4.onrender.com` (Base URL de todas las rutas `/api/...`)
+- **Estado del deploy (2026-11-28):** API activa (`GET /api/health` → 200, `GET /openapi.json` → 200). `API_KEY` no está activa: `GET /api/samples` responde 200 sin clave.
+Prefijo de rutas: `/api`. OpenAPI en vivo: `GET /openapi.json`. Copia versionada: `docs/openapi.json`.
+
+> **Estado de este documento (2026-11-28):** refleja el código actual de la rama `fix/qa-contrato-front`, incluidos cambios aún sin commitear en `src/api/` y `src/level2_agent/normalizacion/enmascarado.py`. **Pendiente de desplegar**; el deploy puede responder distinto hasta entonces.
+> Regenerar `docs/openapi.json`: `python -c "import json,sys; sys.path.insert(0,'.'); from src.api.app import create_app; open('docs/openapi.json','w',encoding='utf-8').write(json.dumps(create_app().openapi(),ensure_ascii=False,indent=2))"`
 
 ## Autenticación
 
@@ -21,17 +26,14 @@ Todo error (≠ 2xx) tiene esta forma:
 | HTTP | codigo | Cuándo |
 |---|---|---|
 | 401 | NO_AUTENTICADO | falta/errónea `X-API-Key` |
-| 404 | NO_ENCONTRADO | id de análisis inexistente, o `muestra` que no existe |
-| 413 | ENTRADA_GRANDE | EML > 25 MB |
-| 422 | VALIDACION | body inválido, JSON malformado, `modo` desconocido, o `pegar` sin contenido |
+| 404 | NO_ENCONTRADO | id de análisis inexistente, `muestra` que no existe, o ruta inexistente (incluida una con `..`) |
+| 413 | ENTRADA_GRANDE | EML > 25 MB; `pegar` con cuerpo JSON > 1 MB o `raw`+`text`+`html` > 20 000 caracteres |
+| 422 | VALIDACION | body inválido, JSON malformado o anidado en exceso, `modo` desconocido, `pegar` sin contenido, asunto > 998 caracteres, EML sin cabeceras From/Subject (vacío o basura), `pagina` > 10 000 |
 | 429 | DEMASIADAS_SOLICITUDES | > 30 POST `/api/analyses` por minuto por clave+IP |
 | 500 | ERROR_INTERNO | error no controlado |
 | 503 | SERVICIO_NO_DISPONIBLE | servicio externo caído, o `POST /api/jobs/gmail/run` sin credenciales de Gmail |
 
-**Excepciones al envelope (el front debe tolerarlas):**
-- Una ruta con `..` en el id (p. ej. `/api/analyses/..%2F..`) responde 404 con `{"detail":"Not Found"}` (respuesta de FastAPI, no del envelope).
-- JSON anidado a profundidad ~2000 responde 500 `ERROR_INTERNO` (sin filtrar trazas).
-- El rechazo por tamaño de cuerpo `413 ENTRADA_GRANDE` solo está documentado para EML; un `pegar` muy grande hoy no se rechaza (ver límites abajo).
+Todas las respuestas de error usan el envelope, incluido el 404 de rutas inexistentes. El front no necesita tratar casos especiales.
 
 ## Enums
 
@@ -93,7 +95,7 @@ Tres formas de body:
 `dry_run` por defecto `true` (no ejecuta acciones reales en Gmail/Jira). Una `muestra` inexistente responde 404.
 
 ### 5. `GET /api/analyses`
-Query: `veredicto` (repetible), `severidad` (repetible), `q` (≤200, busca en el asunto), `desde`, `hasta` (ISO 8601), `pagina` (≥1, default 1), `limite` (1–50, default 50). `orden` se acepta pero **no tiene efecto** todavía.
+Query: `veredicto` (repetible), `severidad` (repetible), `q` (≤200, busca en el asunto), `desde`, `hasta` (ISO 8601), `pagina` (1–10 000, default 1), `limite` (1–50, default 50). No existe `orden`: enviarlo no falla, pero se ignora.
 ```json
 { "items": [ AnalisisResponse ], "pagina": 1, "limite": 50, "total": 3 }
 ```
@@ -141,7 +143,7 @@ Dispara un ciclo en background. **`estado: "iniciado"` no garantiza que el ciclo
 
 ```ts
 type AnalisisResponse = {
-  id: string;                       // "api_<n>" o id de Gmail
+  id: string;                       // "api_<16 hex>" (uuid) o id de Gmail
   origen: "gmail" | "api" | "seed";
   modo: "pegar" | "eml" | "muestra" | "gmail";
   creado_en: string;                // ISO 8601 UTC
@@ -192,27 +194,30 @@ Estado tras la reparación (local, pendiente de desplegar):
 
 ## Comportamientos conocidos (QA adversarial, 2026-11-28)
 
-Probado contra la app local con repos en memoria. Los puntos marcados **Pendiente** están
-en el plan de correcciones; el front debe asumir el comportamiento actual hasta que se corrijan.
+Probado contra la app local (repos en memoria) con el código actual. Los estados son los del código, no del deploy.
 
 | Área | Comportamiento actual | Estado | Qué hace el front |
 |---|---|---|---|
-| `pegar` con texto grande sin espacios | Tiempo cuadrático: 10 KB 0.27 s, 20 KB 0.73 s, 40 KB 2.7 s (regex `CORREO_PATRON` sin `@`) | Pendiente (alta) | Limitar el texto a **≤ 20 KB** en la UI |
-| `pegar` sin tope de tamaño | Un asunto de 2 MB se acepta (201) tras ~4 s | Pendiente (alta) | Igual que arriba |
-| EML pequeño con HTML | Un correo de ~200 bytes tardó 42 s en responder (causa no verificada; sospecha: llamada de red sin respuesta) | Pendiente (alta) | Mostrar spinner y timeout de 60 s |
-| EML basura o vacío | Responde 201 con `modo: "eml"`, asunto `EML: x.eml` | Pendiente (media) | Validar en el cliente que el archivo sea `.eml` no vacío |
-| Rotar `X-API-Key` falsa | Cada clave distinta tiene su propio cupo, así que no aparece 429; el limitador guarda una entrada por clave sin límite de memoria | Pendiente (baja) | Ninguno; con clave válida el límite de 30/min sí aplica |
-| Fórmulas en CSV | Un asunto con `=`, `+`, `-` o `@` al inicio se escapa con `'`; con TAB o CR delante no se escapa | Pendiente (media) | No abrir el CSV en Excel sin revisar; no confiar en el escape |
-| `message_id` repetido en `pegar` | Devuelve el mismo `id` con 201 (no crea un duplicado) | Observado | Tratar el 201 como idempotente |
-| `orden` en listado y CSV | Sin efecto | Pendiente (baja) | No enviarlo |
-| `pagina` muy grande | `pagina: 1e30` → 200 con `items: []` | Observado | Ninguno |
+| `pegar` con texto grande | Límites nuevos: cuerpo JSON ≤ 1 MB (413), `raw`+`text`+`html` ≤ 20 000 caracteres (413), asunto ≤ 998 (422). Antes un asunto de 2 MB entraba | Corregido | Respetar los límites de abajo |
+| Regex de enmascarado | Era O(n²) sin `@`; ahora 40 KB se enmascaran en ~1 ms | Corregido (función) | — |
+| `pegar` 20 KB sin espacios, end-to-end | Responde 201 tras ~12 s en local. El enmascarado ya no es el cuello; la causa está en otra parte del pipeline y **no está verificada** | Pendiente (media) | Spinner y timeout de 60 s |
+| EML pequeño con HTML | Un correo de ~200 bytes tardó 42 s en la prueba previa (causa no verificada; no re-probado en este cambio) | Pendiente (alta) | Spinner y timeout de 60 s |
+| EML basura o vacío | 422 `VALIDACION` (antes 201 con asunto `EML: x.eml`) | Corregido | Validar igual en el cliente: `.eml` no vacío |
+| Rotar `X-API-Key` falsa | Cada clave distinta tiene su propio cupo, así que no aparece 429; el limitador guarda una entrada por clave, con poda al llegar a 10 000 claves | Parcial (memoria acotada; el cupo por clave falsa sigue siendo ilimitado) | Ninguno; con clave válida el límite de 30/min sí aplica |
+| Fórmulas en CSV | Se escapan `=`, `+`, `-`, `@` al inicio, también tras espacios, TAB o CR (verificado en `_escapar_celda`) | Corregido | No abrir el CSV en Excel sin revisar; no confiar en el escape |
+| `message_id` en `pegar` | **Cambio:** cada POST crea un análisis nuevo con `id` `api_<uuid>`; el `message_id` del body se ignora. Ya no es idempotente | Cambiado | No reintentar el POST esperando el mismo `id`; un reintento crea otro análisis |
+| `orden` en listado y CSV | Eliminado del contrato; si se envía, se ignora (200) | Corregido | No enviarlo |
+| `pagina` muy grande | `pagina` > 10 000 → 422 `VALIDACION` (antes 200 con `items: []`) | Corregido | Respetar `pagina` ≤ 10 000 |
 | Campos extra en `pegar` (`score_final`, `veredicto`) | Se ignoran: el resultado no cambia | Verificado | Ninguno; no enviarlos |
 | Script o HTML en `text`/`html` | Se guarda el texto sin etiquetas (`alert(1)` queda como texto) | Verificado | Escapar siempre al mostrar |
+| JSON anidado en exceso | 422 `VALIDACION` (antes 500) | Corregido | — |
+| Ruta inexistente o con `..` | 404 con envelope `NO_ENCONTRADO` (antes `{"detail":"Not Found"}`) | Corregido | — |
 
-**Límites que el front debe aplicar hoy:**
-- `pegar`: asunto ≤ 200 caracteres, cuerpo (`text` o `html`) ≤ 20 KB.
-- `q` ≤ 200 caracteres; `orden` ≤ 50 caracteres (y no se envía).
-- `limite` 1–50; `pagina` ≥ 1.
+**Límites que el front debe aplicar:**
+- `pegar`: asunto ≤ 998 caracteres; `raw` + `text` + `html` ≤ 20 000 caracteres en total; cuerpo JSON ≤ 1 MB.
+- EML: ≤ 25 MB, debe ser un correo con cabeceras From/Subject.
+- `q` ≤ 200 caracteres.
+- `limite` 1–50; `pagina` 1–10 000.
 - Espera máxima de la petición: 60 s.
 
 ## Estado de Gmail

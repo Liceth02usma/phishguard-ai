@@ -13,11 +13,15 @@ import re
 from src.level2_agent.models import Cabecera, EmailData
 
 # Un correo: local (1+ de la clase) @ dominio.tld (TLD >= 2 letras).
-CORREO_PATRON = re.compile(r"([A-Za-z0-9._%+-])[A-Za-z0-9._%+-]*@([A-Za-z0-9.-]+\.[A-Za-z]{2,})")
+# El lookbehind hace que solo se intente desde el inicio de cada secuencia:
+# sin él, un texto largo sin '@' se recorría entero desde cada posición (O(n²)).
+CORREO_PATRON = re.compile(
+    r"(?<![A-Za-z0-9._%+-])([A-Za-z0-9._%+-])[A-Za-z0-9._%+-]*@([A-Za-z0-9.-]+\.[A-Za-z]{2,})"
+)
 # Detector de correos (para comprobar ausencia tras enmascarar).
-CONTIENE_CORREO = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+CONTIENE_CORREO = re.compile(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 # Secuencia de >=13 digitos con separadores opcionales (13 a 19+ digitos).
-DIGITOS_PATRON = re.compile(r"\d(?:[\s-]*\d){12,}")
+DIGITOS_PATRON = re.compile(r"(?<!\d)\d(?:[\s-]*\d){12,}")
 # Detector de secuencias largas de digitos (para comprobar ausencia tras enmascarar).
 CONTIENE_DIGITOS_LARGOS = DIGITOS_PATRON
 
@@ -36,7 +40,7 @@ def enmascarar_texto(texto: str) -> str:
     """
     if not texto:
         return ""
-    sin_correos = CORREO_PATRON.sub(_REMPLAZO_CORREO, texto)
+    sin_correos = CORREO_PATRON.sub(_REMPLAZO_CORREO, texto) if "@" in texto else texto
     return DIGITOS_PATRON.sub(_REMPLAZO_DIGITOS, sin_correos)
 
 

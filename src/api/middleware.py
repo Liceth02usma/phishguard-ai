@@ -15,7 +15,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from .config import RATE_LIMIT_POR_MINUTO
+from .config import RATE_LIMIT_MAX_CLAVES, RATE_LIMIT_POR_MINUTO
 from .errors import ErrorDetail, ErrorEnvelope
 
 
@@ -52,6 +52,11 @@ class RateLimiter:
         # Limpiar timestamps expirados
         now = time.monotonic()
         cutoff = now - 60.0
+        if len(self._requests) >= RATE_LIMIT_MAX_CLAVES:
+            # Podar claves sin peticiones recientes: la memoria no crece sin límite.
+            self._requests = defaultdict(
+                list, {k: v for k, v in self._requests.items() if v and v[-1] > cutoff}
+            )
         self._requests[key] = [
             t for t in self._requests[key] if t > cutoff
         ]

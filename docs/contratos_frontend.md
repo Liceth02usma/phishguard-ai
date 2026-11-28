@@ -6,6 +6,7 @@
 Prefijo de rutas: `/api`. OpenAPI en vivo: `GET /openapi.json`. Copia versionada: `docs/openapi.json`.
 
 > **Estado de este documento (2026-11-28):** refleja el código actual de la rama `fix/qa-contrato-front`, incluidos cambios aún sin commitear en `src/api/` y `src/level2_agent/normalizacion/enmascarado.py`. **Pendiente de desplegar**; el deploy puede responder distinto hasta entonces.
+> **Verificación del deploy (2026-11-28):** el OpenAPI desplegado es una versión anterior: tiene el parámetro `orden` y `pagina` sin tope (≤ 10 000). Sus rutas y esquemas coinciden con `docs/openapi.json`. El deploy también responde en formato anterior: `pagina=20000` → 200, `GET /api/ruta-falsa` → `{"detail":"Not Found"}`, id de análisis `api_<número>`. Las rutas probadas responden como el contrato, salvo estas diferencias. `POST /api/jobs/gmail/run` → 503 `SERVICIO_NO_DISPONIBLE` ("gmail no disponible temporalmente."), como en el contrato; no hay credenciales de Gmail en el deploy. `GET /api/jobs/gmail` sigue en `ultimo_ciclo: null`, y `gmail: degradado`.
 > Regenerar `docs/openapi.json`: `python -c "import json,sys; sys.path.insert(0,'.'); from src.api.app import create_app; open('docs/openapi.json','w',encoding='utf-8').write(json.dumps(create_app().openapi(),ensure_ascii=False,indent=2))"`
 
 ## Autenticación

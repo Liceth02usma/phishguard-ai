@@ -95,6 +95,8 @@ Query: `veredicto` (repetible), `severidad` (repetible), `q` (≤200, busca en e
 
 ### 6. `GET /api/analyses/{id}` → `AnalisisResponse` | 404
 
+Devuelve el mismo detalle que el POST (resumen, justificación, análisis técnico, indicadores, banderas, URLs, `score_genetico`). Los análisis guardados antes de este cambio solo traen los campos básicos (score, veredicto, severidad, correo).
+
 ### 7. `PATCH /api/analyses/{id}/feedback` → `AnalisisResponse`
 ```json
 { "feedback": "falso_positivo" }

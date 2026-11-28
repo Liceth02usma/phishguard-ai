@@ -434,6 +434,7 @@ def construir_analisis_persistido(
     reglas_aplicadas: list[str] | None = None,
     version_pesos: str = "v1",
     version_modelo: str = "indeterminada",
+    resultado: dict[str, object] | None = None,
 ) -> object:
     """Construye un AnalisisPersistido desde el resultado del pipeline (T027).
 
@@ -470,5 +471,6 @@ def construir_analisis_persistido(
         ),
         version_pesos=version_pesos,
         version_modelo=version_modelo,
+        resultado=resultado or {},
         expira_en=ahora + timedelta(days=90),
     )

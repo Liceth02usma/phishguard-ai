@@ -5,10 +5,13 @@ create_app() → FastAPI con routers, middleware, exception handlers.
 
 from __future__ import annotations
 
+import logging
+import os
 from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -16,8 +19,15 @@ from fastapi.responses import JSONResponse
 from .config import API_PREFIX, get_cors_origins
 from .errors import APIError, ErrorDetail, ErrorEnvelope
 from .middleware import RateLimiter, SecurityHeadersMiddleware
-from .persistence_repos import CacheVTDoble, RepositorioAnalisisDoble
+from .persistence_repos import (
+    CacheVTDoble,
+    CacheVTReal,
+    RepositorioAnalisisDoble,
+    RepositorioReal,
+)
 from .routers import analisis, integraciones, jobs, metricas, muestras, salud
+
+logger = logging.getLogger(__name__)
 
 
 def create_app() -> FastAPI:
@@ -34,8 +44,15 @@ def create_app() -> FastAPI:
     )
 
     # --- State (repositorios simulables en tests) ---
-    app.state.repo = RepositorioAnalisisDoble()
-    app.state.cache_vt = CacheVTDoble()
+    # R8: con MongoDB configurado, persistir de verdad (antes siempre memoria,
+    # y en Render los análisis se perdían al reiniciar el servicio).
+    if os.environ.get("MONGODB_ATLAS_CLUSTER_URI"):
+        app.state.repo = RepositorioReal()
+        app.state.cache_vt = CacheVTReal()
+    else:
+        logger.warning("MONGODB_ATLAS_CLUSTER_URI ausente: análisis solo en memoria")
+        app.state.repo = RepositorioAnalisisDoble()
+        app.state.cache_vt = CacheVTDoble()
 
     # --- Middleware ---
     app.add_middleware(SecurityHeadersMiddleware)
@@ -76,7 +93,7 @@ def create_app() -> FastAPI:
             error=ErrorDetail(
                 codigo="VALIDACION",
                 mensaje="La solicitud no pasó la validación.",
-                detalles=list(exc.errors()),
+                detalles=jsonable_encoder(exc.errors()),
             )
         )
         return JSONResponse(

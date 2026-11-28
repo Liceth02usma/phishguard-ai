@@ -64,6 +64,11 @@ def _extraer_remitente(email_data: object) -> str:
         return ""
 
 
+def _severidad_para_acciones(nivel: str) -> str:
+    """El pipeline usa 'Crítico' con tilde; el ejecutor exige 'Critico' (sin tilde)."""
+    return "Critico" if nivel == "Crítico" else nivel
+
+
 def process_message(service: Any, msg_id: str) -> None:
     try:
         t0 = time.monotonic()
@@ -84,7 +89,7 @@ def process_message(service: Any, msg_id: str) -> None:
 
             entrada_acciones = EntradaAcciones(
                 veredicto=report.veredicto,  # type: ignore[arg-type]
-                nivel_severidad=report.nivel_severidad,  # type: ignore[arg-type]
+                nivel_severidad=_severidad_para_acciones(report.nivel_severidad),  # type: ignore[arg-type]
                 message_id=msg_id,
                 remitente=_extraer_remitente(email_data),
                 asunto=email_data.subject,
@@ -128,8 +133,12 @@ def process_message(service: Any, msg_id: str) -> None:
 
         except Exception as e:
             logger.warning("Error en ejecutor de acciones %s: %s", msg_id, e)
-            # Fallback: si falla el ejecutor, al menos etiquetar/marcar
-            if report.es_phishing:
+            # Fallback real sobre Gmail: solo fuera de dry-run (Art. V.2)
+            from src.level2_agent.acciones.ejecutor import _dry_run_activo
+
+            if _dry_run_activo():
+                logger.info("Dry-run: fallback de Gmail omitido para %s", msg_id)
+            elif report.es_phishing:
                 from src.gmail_integration.gmail_reader import move_to_label
                 move_to_label(service, msg_id, "Phishing Alertas")
             else:
@@ -148,7 +157,7 @@ def process_message(service: Any, msg_id: str) -> None:
                 duracion_ms=duracion_ms,
                 score_final=int(report.score_clasificador or 0),
                 veredicto=report.veredicto,
-                nivel_severidad=report.nivel_severidad,
+                nivel_severidad=_severidad_para_acciones(report.nivel_severidad),
                 version_modelo=report.version_modelo or "indeterminada",
             )
             guardar_analisis(analisis)
@@ -165,13 +174,17 @@ def poll_loop():
     service = get_gmail_service(creds)
     logger.info("Conectado a Gmail. Revisando cada %s segundos...", POLL_INTERVAL)
 
+    # En dry-run los correos siguen no leídos: sin este conjunto se re-analizarían
+    # cada ciclo (cuota VT/LLM). Solo evita repetir dentro de la misma ejecución.
+    ya_analizados: set[str] = set()
     while True:
         try:
-            msg_ids = list_unread_messages(service, max_results=5)
+            msg_ids = [m for m in list_unread_messages(service, max_results=5) if m not in ya_analizados]
             if msg_ids:
                 logger.info("Encontrados %s correos nuevos", len(msg_ids))
                 for msg_id in msg_ids:
                     process_message(service, msg_id)
+                    ya_analizados.add(msg_id)
             else:
                 logger.debug("Sin correos nuevos")
         except Exception as e:

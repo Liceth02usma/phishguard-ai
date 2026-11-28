@@ -231,7 +231,8 @@ def evaluate(email_data: Dict[str, Any], config: Optional[ConfigGenetico] = None
     from_val = hd.get("from", "")
     date_val = hd.get("date", "")
     from_str = from_val.split(":", 1)[-1].strip() if ":" in from_val else from_val
-    date_str = date_val.split(":", 1)[-1].strip() if ":" in date_val else date_val
+    # R5: no partir en ":" — la hora (03:00:00) tiene dos puntos y se perdía.
+    date_str = date_val.strip()
 
     sender_email = sender_dominio = sender_display = ""
     from_lower = from_str.lower()

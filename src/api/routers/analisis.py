@@ -10,11 +10,13 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import time
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from fastapi import APIRouter, Query, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import StreamingResponse
 from src.api.analisis_conversor import (
     analizar_adjuntos_eml,
@@ -31,6 +33,7 @@ from src.api.csv_export import generar_csv
 from src.api.deps import APIKeyDep, CacheVTDep, RepoDep
 from src.api.eml_parser import parsear_eml, quitar_etiquetas_html
 from src.api.errors import EntradaGrandeError, NoEncontradoError
+from src.api.indicadores import DESCRIPCIONES_INDICADORES
 from src.api.routers.muestras import leer_fixture
 from src.api.schemas.analisis import (
     AdjuntoResponse,
@@ -41,6 +44,8 @@ from src.api.schemas.analisis import (
     FeedbackRequest,
 )
 from src.api.schemas.comunes import Severidad, Veredicto
+from src.level2_agent.normalizacion import enmascarar_texto
+from src.level2_agent.normalizacion.limites import LIMITE_CARACTERES_TEXTO
 from src.level2_agent.persistencia.borrado import borrar_analisis
 from src.level2_agent.persistencia.guardado import guardar_analisis
 from src.level2_agent.persistencia.modelos import AnalisisPersistido
@@ -56,6 +61,7 @@ async def post_analyses(
 ) -> AnalisisResponse:
     """Analizar un correo (modos pegar, muestra y eml; AC-API-03 dry_run default)."""
     content_type = request.headers.get("content-type", "")
+    modo_api = "eml" if "multipart/form-data" in content_type else "pegar"  # R3
 
     # Campos comunes que cada modo debe poblar (A1/A2/A3).
     destinatario = ""
@@ -92,22 +98,28 @@ async def post_analyses(
         adjuntos_resp: list[AdjuntoResponse] = analizar_adjuntos_eml(contenido)
     else:
         # JSON body (pegar o muestra)
-        body_raw = await request.json()
-        if body_raw.get("modo") == "muestra":
-            body: AnalisisPegarRequest | AnalisisMuestraRequest = AnalisisMuestraRequest(**body_raw)
-        else:
-            body = AnalisisPegarRequest(**body_raw)
+        try:
+            body_raw = await request.json()
+            if body_raw.get("modo") == "muestra":
+                body: AnalisisPegarRequest | AnalisisMuestraRequest = (
+                    AnalisisMuestraRequest(**body_raw)
+                )
+            else:
+                body = AnalisisPegarRequest(**body_raw)
+        except (ValueError, TypeError, AttributeError) as exc:  # R1: JSON/Pydantic inválido
+            raise RequestValidationError(
+                [{"loc": ["body"], "msg": str(exc), "type": "value_error"}]
+            ) from exc
         dry_run = body.dry_run
         t0 = time.monotonic()
         if isinstance(body, AnalisisMuestraRequest):
             # A1: analizar el contenido REAL del fixture. Antes se analizaba
             # un stub (asunto "Muestra: x", cuerpo vacío, de muestra@test.com)
             # y los tres escenarios salían siempre score=31 -> sospechoso.
+            modo_api = "muestra"  # R3
             fx = leer_fixture(body.muestra)
-            if fx is None:
-                asunto = f"Muestra: {body.muestra}"
-                remitente = "(desconocido)"
-                cuerpo_texto = ""
+            if fx is None:  # R2: muestra inexistente → 404, no un stub
+                raise NoEncontradoError("Muestra")
             else:
                 headers_dict = headers_como_dict(fx.get("headers"))
                 asunto = str(fx.get("subject") or f"Muestra: {body.muestra}")
@@ -199,7 +211,13 @@ async def post_analyses(
         modo="dry_run" if dry_run else "produccion",
         fecha=ahora,
         duracion_ms=duracion_ms,
-        correo_enmascarado={"remitente": remitente, "asunto": asunto},
+        # R3: cuerpo enmascarado (PII) y recortado; sin htmlBody ni adjuntos (I1/I2)
+        correo_enmascarado={
+            "remitente": remitente,
+            "asunto": asunto,
+            "modo_api": modo_api,
+            "texto_limpio": enmascarar_texto(cuerpo_texto)[:LIMITE_CARACTERES_TEXTO],
+        },
         score_final=score,
         ruta=ruta_desde_score(score),  # A4: derivada del score, no "ia" fijo
         veredicto=veredicto,  # type: ignore[arg-type]
@@ -219,7 +237,11 @@ async def post_analyses(
     if report is not None:
         from src.api.schemas.analisis import IndicadorResponse
         resp.resultado.indicadores = [
-            IndicadorResponse(codigo=ind, descripcion=ind, peso=1.0)
+            IndicadorResponse(
+                codigo=ind,
+                descripcion=DESCRIPCIONES_INDICADORES.get(ind, ind),
+                peso=1.0,
+            )
             for ind in (report.indicadores_phishing or [])
         ]
         resp.resultado.analisis_tecnico = report.analisis_tecnico
@@ -310,6 +332,37 @@ async def post_analyses(
     return resp
 
 
+def _iso_utc(momento: datetime) -> str:
+    """Formato de `fecha` persistida (JSON de pydantic, UTC con Z) para comparar."""
+    aware = momento if momento.tzinfo else momento.replace(tzinfo=UTC)
+    return aware.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+
+
+def _filtro(
+    veredicto: list[Veredicto] | None,
+    severidad: list[Severidad] | None,
+    q: str | None,
+    desde: datetime | None,
+    hasta: datetime | None,
+) -> dict[str, Any]:
+    """Filtros de búsqueda compartidos por la lista y el CSV (R7), sintaxis Mongo."""
+    filtro: dict[str, Any] = {}
+    if veredicto:
+        filtro["veredicto"] = {"$in": veredicto}
+    if severidad:
+        filtro["nivel_severidad"] = {"$in": severidad}
+    if q:
+        filtro["correo_enmascarado.asunto"] = {"$regex": re.escape(q), "$options": "i"}
+    rango: dict[str, str] = {}
+    if desde:
+        rango["$gte"] = _iso_utc(desde)
+    if hasta:
+        rango["$lte"] = _iso_utc(hasta)
+    if rango:
+        filtro["fecha"] = rango
+    return filtro
+
+
 @router.get("", response_model=AnalisisPaginadoResponse)
 async def list_analyses(
     _: APIKeyDep,
@@ -326,21 +379,7 @@ async def list_analyses(
     ),
 ) -> AnalisisPaginadoResponse:
     """Lista paginada de análisis con filtros."""
-    filtro: dict[str, Any] = {}
-    if veredicto:
-        filtro["veredicto"] = {"$in": veredicto}
-    if severidad:
-        filtro["nivel_severidad"] = {"$in": severidad}
-    if q:
-        filtro["q"] = q
-    if desde:
-        filtro["desde"] = desde.isoformat()
-    if hasta:
-        filtro["hasta"] = hasta.isoformat()
-    if orden:
-        filtro["orden"] = orden
-
-    docs = repo.listar(filtro)
+    docs = repo.listar(_filtro(veredicto, severidad, q, desde, hasta))
     total = len(docs)
     start = (pagina - 1) * limite
     end = start + limite
@@ -356,9 +395,15 @@ async def list_analyses(
 async def export_csv(
     _: APIKeyDep,
     repo: RepoDep,
+    veredicto: list[Veredicto] | None = Query(default=None),
+    severidad: list[Severidad] | None = Query(default=None),
+    q: str | None = Query(default=None, max_length=200),
+    desde: datetime | None = Query(default=None),
+    hasta: datetime | None = Query(default=None),
+    orden: str | None = Query(default=None, max_length=50),
 ) -> StreamingResponse:
-    """Exportación CSV (FR-004, AC-API-08)."""
-    docs = repo.listar({})
+    """Exportación CSV (FR-004, AC-API-08), con los mismos filtros que la lista (R7)."""
+    docs = repo.listar(_filtro(veredicto, severidad, q, desde, hasta))
     items = [persistido_a_response(d) for d in docs]
     csv_content = generar_csv(items)
 

@@ -107,7 +107,7 @@ def test_acciones_fallan_hace_fallback_etiquetado(
     fabrica_eml: Callable[..., bytes],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Si ejecutar_acciones lanza, el fallback etiqueta el correo malicioso."""
+    """Si ejecutar_acciones lanza fuera de dry-run, el fallback etiqueta el correo malicioso."""
     import src.gmail_integration.gmail_poller as mod_poller
     import src.gmail_integration.gmail_reader as mod_reader
     import src.level2_agent.acciones as mod_acciones
@@ -129,11 +129,40 @@ def test_acciones_fallan_hace_fallback_etiquetado(
     # Aísalo de la BD real de persistencia.
     monkeypatch.setattr(mod_persistencia, "guardar_analisis", lambda *a, **k: "x")
 
+    monkeypatch.setenv("ACCIONES_DRY_RUN", "false")  # fuera de dry-run el fallback actúa
     mod_poller.process_message(service, "msg-aud-fallback")
 
     assert etiquetados, "el fallback move_to_label no se ejecutó"
     assert etiquetados[0][1] == "msg-aud-fallback"
     assert etiquetados[0][2] == "Phishing Alertas"
+
+
+def test_fallback_no_toca_gmail_en_dry_run(
+    fabrica_eml: Callable[..., bytes],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """En dry-run el fallback no etiqueta ni marca el correo real (Art. V.2)."""
+    import src.gmail_integration.gmail_poller as mod_poller
+    import src.gmail_integration.gmail_reader as mod_reader
+    import src.level2_agent.acciones as mod_acciones
+    import src.level2_agent.persistencia as mod_persistencia
+
+    service = _service_con_eml(fabrica_eml)
+    reporte = _reporte(es_phishing=True, veredicto="malicioso", nivel_severidad="Alto")
+    monkeypatch.setattr(mod_poller, "analyze_email", lambda ed: reporte)
+    monkeypatch.setattr(
+        mod_acciones, "ejecutar_acciones", lambda *a, **k: 1 / 0
+    )
+    etiquetados: list[tuple[Any, ...]] = []
+    monkeypatch.setattr(
+        mod_reader, "move_to_label", lambda *a, **k: etiquetados.append(a)
+    )
+    monkeypatch.setattr(mod_persistencia, "guardar_analisis", lambda *a, **k: "x")
+
+    monkeypatch.setenv("ACCIONES_DRY_RUN", "true")
+    mod_poller.process_message(service, "msg-aud-dry")
+
+    assert etiquetados == []
 
 
 def test_persistencia_falla_no_tumba_ciclo(

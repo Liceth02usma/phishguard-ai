@@ -58,7 +58,15 @@ def crear_modelo(
     if proveedor == "gemini":
         from src.level2_agent.agente.gemini_adapter import GeminiAdapter
 
-        return GeminiAdapter(modelo=modelo)
+        principal = GeminiAdapter(modelo=modelo)
+        # Respaldo con Groq solo si hay clave. Su modelo no hereda LLM_MODELO (es de Gemini).
+        if os.environ.get("GROQ_API_KEY"):
+            from src.level2_agent.agente.groq_adapter import GROQ_MODELO_DEFAULT, GroqAdapter
+            from src.level2_agent.agente.respaldo_adapter import RespaldoAdapter
+
+            respaldo = GroqAdapter(modelo=GROQ_MODELO_DEFAULT)
+            return RespaldoAdapter(principal, respaldo)
+        return principal
 
     if proveedor == "groq":
         from src.level2_agent.agente.groq_adapter import GroqAdapter

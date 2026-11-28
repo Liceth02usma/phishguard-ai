@@ -25,11 +25,12 @@ class TestFactory:
         modelo = crear_modelo("simulado")
         assert isinstance(modelo, SimuladoAdapter)
 
-    def test_crear_gemini(self) -> None:
-        """crear_modelo("gemini") retorna GeminiAdapter."""
+    def test_crear_gemini(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """crear_modelo("gemini") retorna GeminiAdapter (sin GROQ_API_KEY, sin respaldo)."""
         from src.level2_agent.agente.factory import crear_modelo
         from src.level2_agent.agente.gemini_adapter import GeminiAdapter
 
+        monkeypatch.delenv("GROQ_API_KEY", raising=False)
         modelo = crear_modelo("gemini")
         assert isinstance(modelo, GeminiAdapter)
 

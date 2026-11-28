@@ -19,6 +19,7 @@ from fastapi import APIRouter, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import StreamingResponse
 from src.api.analisis_conversor import (
+    _detalle_persistible,
     analizar_adjuntos_eml,
     headers_como_dict,
     persistido_a_response,
@@ -226,8 +227,6 @@ async def post_analyses(
         version_modelo="gemini-2.5-flash-lite",
         expira_en=ahora + timedelta(days=90),
     )
-    guardar_analisis(analisis_p, repo=repo)
-
     resp = persistido_a_response(analisis_p.model_dump(mode="json"))
     # Inyectar resumen y adjuntos en la respuesta
     resp.resultado.resumen = resumen
@@ -247,6 +246,8 @@ async def post_analyses(
         resp.resultado.analisis_tecnico = report.analisis_tecnico
         resp.resultado.justificacion_veredicto = report.justificacion_veredicto
         resp.resultado.version_modelo = report.version_modelo or "clasificador_v1"
+        if report.score_clasificador is not None:
+            resp.resultado.score_genetico = round(report.score_clasificador)
 
     # Banderas de scoring (spec 003/004/005)
     if score_final_obj is not None:
@@ -287,6 +288,10 @@ async def post_analyses(
             UrlResponse(url=u, reputacion="desconocida")
             for u in all_urls
         ]
+
+    # Persistir con el detalle completo (GET/listado lo devuelven igual que el POST)
+    analisis_p.resultado = _detalle_persistible(resp.resultado)
+    guardar_analisis(analisis_p, repo=repo)
 
     # Acciones ejecutadas (conectar ejecutor cuando dry_run=false)
     if report is not None and not dry_run:

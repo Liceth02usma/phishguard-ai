@@ -64,6 +64,35 @@ def _extraer_remitente(email_data: object) -> str:
         return ""
 
 
+def _detalle_gmail(report: Any, email_data: object) -> dict[str, object]:
+    """Detalle del análisis para el historial del front (texto enmascarado, PII)."""
+    from src.api.indicadores import DESCRIPCIONES_INDICADORES
+    from src.level2_agent.normalizacion import enmascarar_texto
+
+    urls = list(getattr(email_data, "urls", []) or [])
+    return {
+        "resumen": enmascarar_texto(str(report.resumen)),
+        "analisis_tecnico": enmascarar_texto(str(report.analisis_tecnico)),
+        "justificacion_veredicto": enmascarar_texto(str(report.justificacion_veredicto)),
+        "indicadores": [
+            {
+                "codigo": ind,
+                "descripcion": DESCRIPCIONES_INDICADORES.get(ind, ind),
+                "peso": 1.0,
+            }
+            for ind in (report.indicadores_phishing or [])
+        ],
+        "urls": [
+            {"url": enmascarar_texto(str(u)), "reputacion": "desconocida", "detalle_vt": None}
+            for u in urls
+        ],
+        "score_genetico": (
+            round(report.score_clasificador) if report.score_clasificador is not None else None
+        ),
+        "version_modelo": report.version_modelo or "clasificador_v1",
+    }
+
+
 def _severidad_para_acciones(nivel: str) -> str:
     """El pipeline usa 'Crítico' con tilde; el ejecutor exige 'Critico' (sin tilde)."""
     return "Critico" if nivel == "Crítico" else nivel
@@ -159,6 +188,7 @@ def process_message(service: Any, msg_id: str) -> None:
                 veredicto=report.veredicto,
                 nivel_severidad=_severidad_para_acciones(report.nivel_severidad),
                 version_modelo=report.version_modelo or "indeterminada",
+                resultado=_detalle_gmail(report, email_data),
             )
             guardar_analisis(analisis)
         except Exception as e:

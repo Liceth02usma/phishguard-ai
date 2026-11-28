@@ -127,6 +127,10 @@ class AnalisisPersistido(BaseModel):
     retroalimentacion: Retroalimentacion | None = Field(
         default=None, description="Feedback del usuario"
     )
+    resultado: dict[str, object] = Field(
+        default_factory=dict,
+        description="Detalle del resultado para la API (sin HTML ni adjuntos)",
+    )
     consultas_vt: int = Field(
         default=0, ge=0, description="Consultas VT realizadas"
     )

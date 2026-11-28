@@ -12,9 +12,12 @@ from datetime import UTC, datetime
 from typing import Any, Literal, cast
 
 from src.api.eml_parser import extraer_adjuntos_eml
-from src.api.schemas.analisis import AdjuntoResponse, AnalisisResponse
+from src.api.schemas.analisis import AdjuntoResponse, AnalisisResponse, ResultadoResponse
 from src.level2_agent.decision.modelos import Ruta
 from src.level2_agent.models import SCORE_UMBRAL_ALTO, SCORE_UMBRAL_BAJO
+from src.level2_agent.normalizacion.enmascarado import enmascarar_texto
+
+_CAMPOS_TEXTO_DETALLE = ("resumen", "analisis_tecnico", "justificacion_veredicto")
 
 
 def ruta_desde_score(score: int) -> Ruta:
@@ -52,16 +55,32 @@ def headers_como_dict(raw: object) -> dict[str, str]:
     return {}
 
 
+def _detalle_persistible(resultado: ResultadoResponse) -> dict[str, object]:
+    """Detalle del resultado listo para guardar: texto enmascarado (PII).
+
+    Sin htmlBody ni contenido de adjuntos (invariantes I1/I2 de la persistencia).
+    """
+    datos: dict[str, Any] = resultado.model_dump(mode="json")
+    for campo in _CAMPOS_TEXTO_DETALLE:
+        datos[campo] = enmascarar_texto(str(datos[campo]))
+    for url in datos["urls"]:
+        url["url"] = enmascarar_texto(str(url["url"]))
+    return datos
+
+
 def persistido_a_response(doc: dict[str, Any]) -> AnalisisResponse:
-    """Convierte un documento persistido en :class:`AnalisisResponse`."""
+    """Convierte un documento persistido en :class:`AnalisisResponse`.
+
+    Si el documento trae ``resultado`` (detalle guardado), sus campos
+    sobrescriben la base; los documentos anteriores solo traen la base.
+    """
     from src.api.schemas.analisis import (
         AccionResponse,
         CorreoResponse,
-        ResultadoResponse,
     )
 
     correo = doc.get("correo_enmascarado", {})
-    resultado = doc.get("resultado", {})
+    detalle: dict[str, Any] = doc.get("resultado") or {}
 
     # Mapear modo de persistencia a modo de API
     modo_raw = doc.get("modo", "produccion")
@@ -70,6 +89,15 @@ def persistido_a_response(doc: dict[str, Any]) -> AnalisisResponse:
         correo.get("modo_api")
         or ("pegar" if modo_raw in ("produccion", "dry_run") else modo_raw),
     )
+
+    base: dict[str, Any] = {
+        "score": doc.get("score_final", 0),
+        "ruta": doc.get("ruta", "heuristica"),
+        "es_phishing": doc.get("veredicto") in ("malicioso", "sospechoso", "revision_manual"),
+        "veredicto": doc.get("veredicto", "sin_indicadores"),
+        "nivel_severidad": doc.get("nivel_severidad", "Bajo"),
+        "resumen": "",
+    }
 
     return AnalisisResponse(
         id=str(doc.get("message_id", "")),
@@ -82,14 +110,7 @@ def persistido_a_response(doc: dict[str, Any]) -> AnalisisResponse:
             asunto=correo.get("asunto", ""),
             cuerpo_enmascarado=correo.get("texto_limpio", ""),
         ),
-        resultado=ResultadoResponse(
-            score=doc.get("score_final", 0),
-            ruta=doc.get("ruta", "heuristica"),
-            es_phishing=doc.get("veredicto") in ("malicioso", "sospechoso", "revision_manual"),
-            veredicto=doc.get("veredicto", "sin_indicadores"),
-            nivel_severidad=doc.get("nivel_severidad", "Bajo"),
-            resumen=resultado.get("resumen", ""),
-        ),
+        resultado=ResultadoResponse(**{**base, **detalle}),
         accion=AccionResponse(
             ejecutada=doc.get("accion"),
             simulada=modo_raw == "dry_run",

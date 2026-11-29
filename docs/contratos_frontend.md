@@ -226,3 +226,19 @@ Probado contra la app local (repos en memoria) con el código actual. Los estado
 - **El polling NO está conectado** ni en local ni en Render. No hay proceso `gmail_poller.py` corriendo; `GET /api/integraciones` marca `gmail: degradado` y `GET /api/jobs/gmail` tiene `ultimo_ciclo: null`.
 - Existe `token.json` local (con refresh token, scopes `gmail.readonly` y `gmail.modify`), pero `ACCIONES_DRY_RUN=true` en `.env`.
 - No pude conectarlo ni probar la conexión: el intento de leer Gmail fue bloqueado por el clasificador de permisos.
+
+## Cuentas Gmail por usuario (MVP)
+
+Cada persona conecta su propia cuenta de Google y pide que se analicen sus correos no leídos. Las rutas de usuario no piden `X-API-Key`: la identidad es la cookie de sesión `pg_cuenta` (httponly, Secure, SameSite=None).
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| GET | `/api/cuentas/google/login` | Redirige a Google (302). 503 si falta la configuración OAuth. |
+| GET | `/api/cuentas/google/callback` | Google vuelve aquí. Guarda la cuenta y redirige a `FRONT_URL?gmail=conectado` o `?gmail=error`. |
+| GET | `/api/cuentas/google/yo` | `{conectada, email}` de la sesión. Sin sesión: `{conectada: false, email: null}`. |
+| POST | `/api/cuentas/google/analizar` | 202 `{estado: "iniciado"}`; analiza en background hasta 5 correos no leídos. 401 sin sesión. |
+| DELETE | `/api/cuentas/google` | Revoca el acceso en Google, borra el token y la cookie. 204. |
+
+Flujo del front: enlazar a `/api/cuentas/google/login` (navegación completa, no `fetch`), luego llamar a `yo` con `credentials: "include"`. Los análisis aparecen en el historial como los demás.
+
+Limitaciones del MVP: el token se guarda cifrado en `phishguard.cuentas_gmail` (sin MongoDB se pierde al reiniciar); el poller automático todavía no está activo; el scope `gmail.modify` requiere verificación de Google para uso público.

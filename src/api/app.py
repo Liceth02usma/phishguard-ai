@@ -27,7 +27,7 @@ from .persistence_repos import (
     RepositorioAnalisisDoble,
     RepositorioReal,
 )
-from .routers import analisis, imagen, integraciones, jobs, metricas, muestras, salud
+from .routers import analisis, cuentas, imagen, integraciones, jobs, metricas, muestras, salud
 
 logger = logging.getLogger(__name__)
 
@@ -67,6 +67,7 @@ def create_app() -> FastAPI:
             allow_origins=cors_origins,
             allow_methods=["GET", "POST", "PATCH", "DELETE"],
             allow_headers=["X-API-Key", "Content-Type"],
+            allow_credentials=True,  # cookie de sesión de la cuenta Gmail
         )
 
     # --- Exception handlers ---
@@ -142,6 +143,7 @@ def create_app() -> FastAPI:
     app.include_router(analisis.router, prefix=API_PREFIX)
     app.include_router(metricas.router, prefix=API_PREFIX)
     app.include_router(jobs.router, prefix=API_PREFIX)
+    app.include_router(cuentas.router, prefix=API_PREFIX)
 
     # --- Raíz: evita 404 en el probe HEAD/GET / de Render ---
     @app.get("/", include_in_schema=False)

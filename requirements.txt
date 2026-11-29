@@ -31,6 +31,10 @@ google-api-python-client
 google-auth-oauthlib
 google-auth-httplib2
 
+# Cuentas Gmail por usuario (OAuth MVP): cifrado de tokens y firma de sesión
+cryptography
+itsdangerous
+
 # Banderas de cabeceras (spec 003)
 tldextract==5.4.0
 

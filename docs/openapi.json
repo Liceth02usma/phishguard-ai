@@ -857,6 +857,148 @@
           }
         }
       }
+    },
+    "/api/cuentas/google/login": {
+      "get": {
+        "tags": [
+          "Cuentas Gmail"
+        ],
+        "summary": "Login",
+        "description": "Redirige a la pantalla de consentimiento de Google.",
+        "operationId": "login_api_cuentas_google_login_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cuentas/google/callback": {
+      "get": {
+        "tags": [
+          "Cuentas Gmail"
+        ],
+        "summary": "Callback",
+        "description": "Google devuelve aquí: guarda la cuenta y abre el front.",
+        "operationId": "callback_api_cuentas_google_callback_get",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Code"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "State"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cuentas/google/yo": {
+      "get": {
+        "tags": [
+          "Cuentas Gmail"
+        ],
+        "summary": "Yo",
+        "description": "Cuenta de la sesión y si sigue conectada.",
+        "operationId": "yo_api_cuentas_google_yo_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Yo Api Cuentas Google Yo Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cuentas/google/analizar": {
+      "post": {
+        "tags": [
+          "Cuentas Gmail"
+        ],
+        "summary": "Analizar",
+        "description": "Analiza los correos no leídos de la cuenta de la sesión, en background.",
+        "operationId": "analizar_api_cuentas_google_analizar_post",
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Analizar Api Cuentas Google Analizar Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cuentas/google": {
+      "delete": {
+        "tags": [
+          "Cuentas Gmail"
+        ],
+        "summary": "Desconectar",
+        "description": "Revoca el acceso en Google, borra el token y cierra la sesión.",
+        "operationId": "desconectar_api_cuentas_google_delete",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

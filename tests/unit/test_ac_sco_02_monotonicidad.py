@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from src.level3_logic.genetic_logic import MAPEO_INDICES
 from src.level3_logic.modelo import cargar_modelo, predecir_probabilidad
 
 PROYECTO = Path(__file__).resolve().parent.parent.parent
@@ -41,12 +42,11 @@ def test_agregar_bandera_nunca_baja(
 def test_monotonicidad_genes() -> None:
     """Activar un gen con coeficiente positivo sube la probabilidad."""
     modelo = cargar_modelo(RUTA_JSON)
-    genes_base = [0] * 32
+    genes_base = [0] * len(MAPEO_INDICES)
     prob_base = predecir_probabilidad(modelo, genes_base)
     # Activar todos los genes con coeficiente positivo
-    genes_pos = [0] * 32
+    genes_pos = [0] * len(MAPEO_INDICES)
     for _i, nombre in enumerate(modelo.coeficientes):
-        from src.level3_logic.genetic_logic import MAPEO_INDICES
         if modelo.coeficientes[nombre] > 0:
             idx = MAPEO_INDICES.index(nombre)
             genes_pos[idx] = 1

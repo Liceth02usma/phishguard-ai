@@ -52,9 +52,9 @@ class TestCargaReal:
         assert isinstance(modelo.intercepto, float)
 
     def test_coeficientes_32_entradas(self) -> None:
-        """Los coeficientes tienen exactamente 32 entradas."""
+        """Los coeficientes tienen exactamente una entrada por gen."""
         modelo = cargar_modelo(RUTA_JSON)
-        assert len(modelo.coeficientes) == 32
+        assert len(modelo.coeficientes) == len(MAPEO_INDICES)
 
     def test_coeficientes_claves_mapeo_indices(self) -> None:
         """Las claves de coeficientes coinciden exactamente con MAPEO_INDICES."""

@@ -19,6 +19,18 @@ MAPEO_INDICES = [
     "accion_legal", "instruccion_confidencialidad", "ip_en_cuerpo",
     "url_acortada", "url_con_ip", "mismatch_dominio_url",
     "protocolo_http_inseguro", "palabras_clave_url", "multiples_urls",
+    "premio_sorteo_es", "solicita_datos_financieros_es",
+]
+
+# Ingeniería social en español (asunto + cuerpo; funciona sin URL).
+PALABRAS_PREMIO_ES = [
+    "ganaste", "ganado", "ganador", "premio", "reclama", "reclame",
+    "sorteo", "sorteado", "iphone", "felicidades",
+]
+PALABRAS_FINANCIERO_ES = [
+    "tarjeta de crédito", "tarjeta de credito", "número de tarjeta",
+    "numero de tarjeta", "cvv", "código de seguridad", "codigo de seguridad",
+    "transferencia", "cuenta bancaria", "iban",
 ]
 
 FREE_DOMAINS = [
@@ -193,7 +205,7 @@ def _contiene_alguna(lista_palabras: List[str], texto_lower: str) -> bool:
 
 
 def evaluate(email_data: Dict[str, Any], config: Optional[ConfigGenetico] = None) -> Dict[str, Any]:
-    """Evalúa los 32 genes y calcula score con el clasificador lineal.
+    """Evalúa los genes de MAPEO_INDICES y calcula score con el clasificador lineal.
 
     Args:
         email_data: diccionario con campos del email.
@@ -214,7 +226,7 @@ def evaluate(email_data: Dict[str, Any], config: Optional[ConfigGenetico] = None
 
     if not html_body and not text_body and not subject and not recipient:
         from src.level3_logic.modelo import predecir_probabilidad
-        prob_cero = predecir_probabilidad(config.modelo, [0] * 32)
+        prob_cero = predecir_probabilidad(config.modelo, [0] * len(MAPEO_INDICES))
         return {
             "score": round(prob_cero * 100.0, 2),
             "genes_implicados": [],
@@ -251,7 +263,7 @@ def evaluate(email_data: Dict[str, Any], config: Optional[ConfigGenetico] = None
     urls_en_cuerpo = _extraer_urls(full_body)
     dominios_url = [_dominio_de_url(u) for u in urls_en_cuerpo]
 
-    genes = [0] * 32
+    genes = [0] * len(MAPEO_INDICES)
 
     if sender_dominio and receiver_dominio:
         # FR-005: no activar si el dominio del remitente está en listas de confianza
@@ -364,6 +376,10 @@ def evaluate(email_data: Dict[str, Any], config: Optional[ConfigGenetico] = None
     genes[29] = int("http://" in full_body_lower)
     genes[30] = url_palabras_clave
     genes[31] = int(len(urls_en_cuerpo) > 3)
+
+    texto_es = subject_lower + " " + full_body_lower
+    genes[32] = int(_contiene_alguna(PALABRAS_PREMIO_ES, texto_es))
+    genes[33] = int(_contiene_alguna(PALABRAS_FINANCIERO_ES, texto_es))
 
     # FR-001: scoring con coeficientes del modelo entrenado
     from src.level3_logic.modelo import predecir_probabilidad

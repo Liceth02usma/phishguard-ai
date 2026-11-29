@@ -1,4 +1,4 @@
-"""Descripciones humanas de los 32 genes del clasificador (R4).
+"""Descripciones humanas de los genes del clasificador (R4).
 
 Claves = nombres de MAPEO_INDICES (genetic_logic.py). Un test garantiza que
 ninguno falte, así que agregar un gen sin descripción rompe la suite.
@@ -39,4 +39,6 @@ DESCRIPCIONES_INDICADORES: dict[str, str] = {
     "protocolo_http_inseguro": "Un enlace usa HTTP sin cifrado.",
     "palabras_clave_url": "Una URL contiene palabras típicas de phishing (login, verify...).",
     "multiples_urls": "El correo contiene varias URLs.",
+    "premio_sorteo_es": "Ofrece un premio, sorteo o regalo (ganaste, reclama, iPhone...).",
+    "solicita_datos_financieros_es": "Pide datos financieros: tarjeta, CVV, transferencia o cuenta bancaria.",
 }

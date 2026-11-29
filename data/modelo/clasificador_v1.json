@@ -46,6 +46,8 @@
     "mismatch_dominio_url": 0.648229,
     "protocolo_http_inseguro": 0.496615,
     "palabras_clave_url": 0.0,
-    "multiples_urls": 0.24198
+    "multiples_urls": 0.24198,
+    "premio_sorteo_es": 1.6,
+    "solicita_datos_financieros_es": 1.6
   }
 }

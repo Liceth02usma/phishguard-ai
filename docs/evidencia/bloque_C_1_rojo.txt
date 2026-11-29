@@ -1,0 +1,107 @@
+FFFF                                                                     [100%]
+================================== FAILURES ===================================
+___________________ test_sin_credenciales_avisa_con_warning ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000269B0E9D310>
+caplog = <_pytest.logging.LogCaptureFixture object at 0x00000269B0EE9710>
+
+    def test_sin_credenciales_avisa_con_warning(
+        monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        from src.level2_agent.screenshots import generar_screenshot
+    
+        monkeypatch.delenv("HCTI_API_ID", raising=False)
+        monkeypatch.delenv("HCTI_API_KEY", raising=False)
+        with caplog.at_level(logging.WARNING):
+            assert generar_screenshot("<html>x</html>") is None
+>       assert any("HCTI" in r.message and r.levelno >= logging.WARNING for r in caplog.records)
+E       assert False
+E        +  where False = any(<generator object test_sin_credenciales_avisa_con_warning.<locals>.<genexpr> at 0x00000269B0EC1630>)
+
+tests\unit\test_fix_c_hcti.py:29: AssertionError
+_______________ test_html_para_captura_usa_texto_si_no_hay_html _______________
+
+    def test_html_para_captura_usa_texto_si_no_hay_html() -> None:
+>       from src.level2_agent.screenshots import html_para_captura
+E       ImportError: cannot import name 'html_para_captura' from 'src.level2_agent.screenshots' (C:\Users\Liceth Usma\Documents\.Semestre 10\creatividad_innovacion\proyecto_final2\phishguard-ai\src\level2_agent\screenshots\__init__.py)
+
+tests\unit\test_fix_c_hcti.py:33: ImportError
+______________ test_ticket_incrusta_la_imagen_con_markup_de_jira ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000269B0FCA290>
+
+    def test_ticket_incrusta_la_imagen_con_markup_de_jira(monkeypatch: pytest.MonkeyPatch) -> None:
+        from src.level2_agent.acciones import EntradaAcciones, ejecutar_acciones
+        from src.level2_agent.acciones.ejecutor import _procesados
+        from src.level2_agent.acciones.gmail_adapter import GmailAdapter
+        from src.level2_agent.acciones.jira_adapter import JiraAdapter, ResultadoJira
+    
+        monkeypatch.delenv("MONGODB_ATLAS_CLUSTER_URI", raising=False)
+        monkeypatch.setenv("ACCIONES_DRY_RUN", "false")
+        monkeypatch.setenv("HCTI_API_ID", "i")
+        monkeypatch.setenv("HCTI_API_KEY", "k")
+        _procesados.clear()
+        report = PhishingReport(
+            resumen="r", analisis_tecnico="t", indicadores_phishing=["spf_fail"],
+            es_phishing=True, nivel_severidad="Alto", justificacion_veredicto="j",
+            veredicto="malicioso",
+        )
+        entrada = EntradaAcciones(
+            veredicto="malicioso", nivel_severidad="Alto", message_id="c-img-1",
+            remitente="a@b.co", asunto="s", reporte=report, origen="gmail",
+            html_body="<p>x</p>",
+        )
+        resp = MagicMock(status_code=200)
+        resp.json.return_value = {"url": "https://hcti.io/v1/image/t.png"}
+        jira = MagicMock(spec=JiraAdapter)
+        jira.buscar_por_huella.return_value = None
+        jira.crear_ticket.return_value = ResultadoJira(exito=True, issue_key="SCRUM-1")
+        with patch("src.level2_agent.screenshots.hcti_adapter.httpx.post", return_value=resp):
+            ejecutar_acciones(entrada, gmail=MagicMock(spec=GmailAdapter), jira=jira,
+                              ahora=datetime.now(tz=UTC))
+        descripcion = jira.crear_ticket.call_args[0][0]["fields"]["description"]
+>       assert "!https://hcti.io/v1/image/t.png!" in descripcion
+E       AssertionError: assert '!https://hcti.io/v1/image/t.png!' in '\U0001f4f8 Evidencia visual del correo:\\nhttps://hcti.io/v1/image/t.png\\n\\n---\\n\\nt'
+
+tests\unit\test_fix_c_hcti.py:70: AssertionError
+________________ test_api_pasa_el_html_del_correo_al_ejecutor _________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000269B0BCDFD0>
+
+    def test_api_pasa_el_html_del_correo_al_ejecutor(monkeypatch: pytest.MonkeyPatch) -> None:
+        capturado: list[object] = []
+    
+        def falso(entrada: object, **_: object) -> SimpleNamespace:
+            capturado.append(entrada)
+            return SimpleNamespace(ticket_key=None, acciones=[])
+    
+        monkeypatch.setattr("src.level2_agent.acciones.ejecutor.ejecutar_acciones", falso)
+        monkeypatch.setattr("src.level2_agent.acciones.jira_adapter.JiraReal", lambda: object())
+        os.environ["API_KEY"] = "test-key"
+        app = create_app()
+        app.state.repo = RepositorioAnalisisDoble()
+        app.state.cache_vt = CacheVTDoble()
+        r = TestClient(app).post(
+            "/api/analyses",
+            json={"modo": "muestra", "muestra": "malicious", "dry_run": False},
+            headers=HDR,
+        )
+        assert r.status_code == 201
+        assert capturado, "el ejecutor no fue invocado"
+>       assert capturado[0].html_body.strip() != ""  # type: ignore[attr-defined]
+E       AssertionError: assert '' != ''
+E        +  where '' = <built-in method strip of str object at 0x00007FFBABA8C6E0>()
+E        +    where <built-in method strip of str object at 0x00007FFBABA8C6E0> = ''.strip
+E        +      where '' = EntradaAcciones(veredicto='malicioso', nivel_severidad='Critico', message_id='api_bf005cbe312746fb', remitente='attack...n.', veredicto='malicioso', score_clasificador=89.62, score_final=100, version_modelo='clasificador_v1'), origen='api').html_body
+
+tests\unit\test_fix_c_hcti.py:93: AssertionError
+------------------------------ Captured log call ------------------------------
+WARNING  src.api.app:app.py:55 MONGODB_ATLAS_CLUSTER_URI ausente: análisis solo en memoria
+WARNING  src.level2_agent.virustotal.cache:cache.py:84 MONGODB_ATLAS_CLUSTER_URI ausente: vt_cache en memoria (no persiste reinicios)
+WARNING  src.level2_agent.virustotal.cache:cache.py:175 MONGODB_ATLAS_CLUSTER_URI ausente: vt_contador en memoria (no persiste reinicios)
+=========================== short test summary info ===========================
+FAILED tests/unit/test_fix_c_hcti.py::test_sin_credenciales_avisa_con_warning
+FAILED tests/unit/test_fix_c_hcti.py::test_html_para_captura_usa_texto_si_no_hay_html
+FAILED tests/unit/test_fix_c_hcti.py::test_ticket_incrusta_la_imagen_con_markup_de_jira
+FAILED tests/unit/test_fix_c_hcti.py::test_api_pasa_el_html_del_correo_al_ejecutor
+4 failed in 3.06s

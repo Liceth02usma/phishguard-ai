@@ -1,0 +1,136 @@
+FFFFFF                                                                   [100%]
+================================== FAILURES ===================================
+_______________ test_dry_run_no_bloquea_la_ejecucion_posterior ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001B883E544D0>
+
+    def test_dry_run_no_bloquea_la_ejecucion_posterior(monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("ACCIONES_DRY_RUN", "true")
+        _ejecutar(_entrada("b-dry"), _jira())
+        monkeypatch.setenv("ACCIONES_DRY_RUN", "false")
+        jira = _jira()
+        resultado = _ejecutar(_entrada("b-dry"), jira)
+>       jira.crear_ticket.assert_called_once()
+
+tests\unit\test_fix_b_jira.py:56: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <MagicMock name='mock.crear_ticket' id='1892018699280'>
+
+    def assert_called_once(self):
+        """assert that the mock was called only once.
+        """
+        if not self.call_count == 1:
+            msg = ("Expected '%s' to have been called once. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+>           raise AssertionError(msg)
+E           AssertionError: Expected 'crear_ticket' to have been called once. Called 0 times.
+
+..\..\..\..\..\AppData\Local\Programs\Python\Python311\Lib\unittest\mock.py:918: AssertionError
+__________ test_un_fallo_de_jira_se_reintenta_en_la_siguiente_pasada __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001B883FD6A50>
+
+    def test_un_fallo_de_jira_se_reintenta_en_la_siguiente_pasada(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        monkeypatch.setenv("ACCIONES_DRY_RUN", "false")
+        _ejecutar(_entrada("b-fallo"), _jira(exito=False))
+        jira = _jira()
+        _ejecutar(_entrada("b-fallo"), jira)
+>       jira.crear_ticket.assert_called_once()
+
+tests\unit\test_fix_b_jira.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <MagicMock name='mock.crear_ticket' id='1892018184144'>
+
+    def assert_called_once(self):
+        """assert that the mock was called only once.
+        """
+        if not self.call_count == 1:
+            msg = ("Expected '%s' to have been called once. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+>           raise AssertionError(msg)
+E           AssertionError: Expected 'crear_ticket' to have been called once. Called 0 times.
+
+..\..\..\..\..\AppData\Local\Programs\Python\Python311\Lib\unittest\mock.py:918: AssertionError
+_____________ test_un_fallo_de_jira_deja_un_warning_con_el_motivo _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001B883FF5F90>
+caplog = <_pytest.logging.LogCaptureFixture object at 0x000001B883FD6A10>
+
+    def test_un_fallo_de_jira_deja_un_warning_con_el_motivo(
+        monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        monkeypatch.setenv("ACCIONES_DRY_RUN", "false")
+        with caplog.at_level(logging.WARNING):
+            _ejecutar(_entrada("b-log"), _jira(exito=False))
+>       assert any("400 campo" in r.getMessage() and r.levelno >= logging.WARNING
+                   for r in caplog.records)
+E       assert False
+E        +  where False = any(<generator object test_un_fallo_de_jira_deja_un_warning_con_el_motivo.<locals>.<genexpr> at 0x000001B88515EA40>)
+
+tests\unit\test_fix_b_jira.py:76: AssertionError
+_____________ test_proyecto_y_tipo_se_leen_en_tiempo_de_ejecucion _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001B883F325D0>
+
+    def test_proyecto_y_tipo_se_leen_en_tiempo_de_ejecucion(monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("ACCIONES_DRY_RUN", "false")
+        monkeypatch.setenv("JIRA_PROYECTO", "SOC")
+        monkeypatch.setenv("JIRA_TIPO_TICKET", "Incidente")
+        jira = _jira()
+        _ejecutar(_entrada("b-env"), jira)
+        campos = jira.crear_ticket.call_args[0][0]["fields"]
+>       assert campos["project"]["key"] == "SOC"
+E       AssertionError: assert 'SCRUM' == 'SOC'
+E         
+E         - SOC
+E         + SCRUM
+
+tests\unit\test_fix_b_jira.py:87: AssertionError
+__________________ test_el_ticket_lleva_la_huella_como_label __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001B883F5F790>
+
+    def test_el_ticket_lleva_la_huella_como_label(monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("ACCIONES_DRY_RUN", "false")
+        jira = _jira()
+        resultado = _ejecutar(_entrada("b-label"), jira)
+>       labels = jira.crear_ticket.call_args[0][0]["fields"]["labels"]
+E       KeyError: 'labels'
+
+tests\unit\test_fix_b_jira.py:95: KeyError
+_______________ test_buscar_por_huella_usa_jql_valido_de_labels _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001B8850C02D0>
+
+    def test_buscar_por_huella_usa_jql_valido_de_labels(monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("JIRA_INSTANCE_URL", "https://x.atlassian.net")
+        monkeypatch.setenv("JIRA_USER_EMAIL", "u@x.co")
+        monkeypatch.setenv("JIRA_API_TOKEN", "t")
+        resp = MagicMock()
+        resp.json.return_value = {"issues": [{"key": "SCRUM-9"}]}
+        with patch("requests.get", return_value=resp) as get:
+            assert JiraReal().buscar_por_huella("abc123") == "SCRUM-9"
+        url = get.call_args.args[0]
+        jql = get.call_args.kwargs["params"]["jql"]
+>       assert url.endswith("/rest/api/3/search/jql")
+E       AssertionError: assert False
+E        +  where False = <built-in method endswith of str object at 0x000001B885285410>('/rest/api/3/search/jql')
+E        +    where <built-in method endswith of str object at 0x000001B885285410> = 'https://x.atlassian.net/rest/api/2/search'.endswith
+
+tests\unit\test_fix_b_jira.py:109: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/test_fix_b_jira.py::test_dry_run_no_bloquea_la_ejecucion_posterior
+FAILED tests/unit/test_fix_b_jira.py::test_un_fallo_de_jira_se_reintenta_en_la_siguiente_pasada
+FAILED tests/unit/test_fix_b_jira.py::test_un_fallo_de_jira_deja_un_warning_con_el_motivo
+FAILED tests/unit/test_fix_b_jira.py::test_proyecto_y_tipo_se_leen_en_tiempo_de_ejecucion
+FAILED tests/unit/test_fix_b_jira.py::test_el_ticket_lleva_la_huella_como_label
+FAILED tests/unit/test_fix_b_jira.py::test_buscar_por_huella_usa_jql_valido_de_labels
+6 failed in 1.26s

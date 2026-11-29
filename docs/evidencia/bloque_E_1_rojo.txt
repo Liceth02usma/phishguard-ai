@@ -1,0 +1,21 @@
+...F                                                                     [100%]
+================================== FAILURES ===================================
+________________ test_etiquetar_devuelve_el_id_de_la_etiqueta _________________
+
+    def test_etiquetar_devuelve_el_id_de_la_etiqueta() -> None:
+        svc = _servicio()
+>       assert GmailReal(svc).etiquetar("m1", "Phishing Alertas") == "L1"
+E       AssertionError: assert '' == 'L1'
+E         
+E         - L1
+
+tests\unit\test_fix_e_gmail_adapter.py:40: AssertionError
+============================== warnings summary ===============================
+tests/unit/test_fix_e_gmail_adapter.py::test_etiquetar_devuelve_el_id_de_la_etiqueta
+  C:\Users\Liceth Usma\AppData\Local\Programs\Python\Python311\Lib\site-packages\google\api_core\_python_version_support.py:254: FutureWarning: You are using a Python version (3.11.9) which Google will stop supporting in new releases of google.api_core once it reaches its end of life (2027-10-24). Please upgrade to the latest Python version, or at least Python 3.12, to continue receiving updates for google.api_core past that date.
+    warnings.warn(message, FutureWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/unit/test_fix_e_gmail_adapter.py::test_etiquetar_devuelve_el_id_de_la_etiqueta
+1 failed, 3 passed, 1 warning in 1.70s

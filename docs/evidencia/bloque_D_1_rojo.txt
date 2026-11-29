@@ -1,0 +1,51 @@
+FFFF                                                                     [100%]
+================================== FAILURES ===================================
+________________ test_render_declara_jira_y_hcti_como_secretos ________________
+
+    def test_render_declara_jira_y_hcti_como_secretos() -> None:
+        env = _env_render()
+        for clave in ("JIRA_INSTANCE_URL", "JIRA_USER_EMAIL", "JIRA_API_TOKEN",
+                      "HCTI_API_ID", "HCTI_API_KEY"):
+>           assert env[clave].get("sync") is False, clave
+E           KeyError: 'JIRA_INSTANCE_URL'
+
+tests\unit\test_fix_d_config_deploy.py:21: KeyError
+_________________ test_render_declara_proyecto_y_tipo_de_jira _________________
+
+    def test_render_declara_proyecto_y_tipo_de_jira() -> None:
+        env = _env_render()
+>       assert "JIRA_PROYECTO" in env and "JIRA_TIPO_TICKET" in env
+E       AssertionError: assert ('JIRA_PROYECTO' in {'ACCIONES_DRY_RUN': {'key': 'ACCIONES_DRY_RUN', 'value': 'true'}, 'API_KEY': {'key': 'API_KEY', 'sync': False}, 'CORS...ttps://phishing-front.pages.dev'}, 'FRONT_URL': {'key': 'FRONT_URL', 'value': 'https://phishing-front.pages.dev'}, ...})
+
+tests\unit\test_fix_d_config_deploy.py:26: AssertionError
+___________________ test_render_activa_las_acciones_reales ____________________
+
+    def test_render_activa_las_acciones_reales() -> None:
+>       assert _env_render()["ACCIONES_DRY_RUN"]["value"] == "false"
+E       AssertionError: assert 'true' == 'false'
+E         
+E         - false
+E         + true
+
+tests\unit\test_fix_d_config_deploy.py:30: AssertionError
+_____________________ test_dockerfile_no_fija_el_dry_run ______________________
+
+    def test_dockerfile_no_fija_el_dry_run() -> None:
+>       assert "ACCIONES_DRY_RUN" not in (RAIZ / "Dockerfile").read_text(encoding="utf-8")
+E       assert 'ACCIONES_DRY_RUN' not in 'FROM python...T:-8000}"]\n'
+E         
+E         'ACCIONES_DRY_RUN' is contained here:
+E           =/app
+E           ENV ACCIONES_DRY_RUN=true
+E           
+E           EXPOSE 8000
+E           
+E           CMD ["sh", "-c", "uvicorn src.api.app:create_app --factory --host 0.0.0.0 --port ${PORT:-8000}"]
+
+tests\unit\test_fix_d_config_deploy.py:34: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/test_fix_d_config_deploy.py::test_render_declara_jira_y_hcti_como_secretos
+FAILED tests/unit/test_fix_d_config_deploy.py::test_render_declara_proyecto_y_tipo_de_jira
+FAILED tests/unit/test_fix_d_config_deploy.py::test_render_activa_las_acciones_reales
+FAILED tests/unit/test_fix_d_config_deploy.py::test_dockerfile_no_fija_el_dry_run
+4 failed in 1.03s

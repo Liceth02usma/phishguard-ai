@@ -97,10 +97,21 @@ def test_r4_catalogo_cubre_todos_los_genes() -> None:
 def test_r6_jobs_sin_credenciales_da_503(
     client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.chdir(tmp_path)  # sin token.json ni credenciales.json
+    # raíz vacía: sin token.json ni credenciales.json (ni en /etc/secrets)
+    monkeypatch.setattr("src.gmail_integration.gmail_auth._RAIZ", str(tmp_path))
     r = client.post("/api/jobs/gmail/run", headers=HDR)
     assert r.status_code == 503
     assert r.json()["error"]["codigo"] == "SERVICIO_NO_DISPONIBLE"
+
+
+def test_ruta_secreto_encuentra_el_archivo_en_la_raiz(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from src.gmail_integration.gmail_auth import ruta_secreto
+
+    monkeypatch.setattr("src.gmail_integration.gmail_auth._RAIZ", str(tmp_path))
+    (tmp_path / "token.json").write_text("{}")
+    assert ruta_secreto("token.json") == str(tmp_path / "token.json")
 
 
 def test_r7_csv_respeta_filtro_veredicto(client: TestClient) -> None:

@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from fastapi import APIRouter, BackgroundTasks
 from src.api.deps import APIKeyDep
 from src.api.errors import ServicioNoDisponibleError
+from src.gmail_integration.gmail_auth import ruta_secreto
 
 router = APIRouter(prefix="/jobs/gmail", tags=["Jobs"])
 logger = logging.getLogger(__name__)
@@ -58,7 +59,10 @@ async def post_jobs_gmail_run(
 ) -> dict[str, object]:
     """Forzar un ciclo del poller en background (Art. V.8: sin roles)."""
     # R6: sin credenciales el ciclo fallaría en silencio; se informa 503.
-    if not (os.path.exists("credenciales.json") or os.path.exists("token.json")):
+    if not (
+        os.path.exists(ruta_secreto("credenciales.json"))
+        or os.path.exists(ruta_secreto("token.json"))
+    ):
         raise ServicioNoDisponibleError("gmail")
     background_tasks.add_task(_run_ciclo_gmail)
     return {

@@ -9,6 +9,7 @@ import os
 
 from fastapi import APIRouter
 from src.api.deps import APIKeyDep
+from src.gmail_integration.gmail_auth import ruta_secreto
 
 router = APIRouter(prefix="/integraciones", tags=["Integraciones"])
 
@@ -30,7 +31,9 @@ async def get_integraciones(_: APIKeyDep) -> dict[str, object]:
     modelo_estado = "ok" if gemini_key else "error"
 
     # Gmail
-    gmail_creds = os.path.exists("credenciales.json") or os.path.exists("token.json")
+    gmail_creds = os.path.exists(ruta_secreto("credenciales.json")) or os.path.exists(
+        ruta_secreto("token.json")
+    )
     gmail_estado = "ok" if gmail_creds else "degradado"
 
     return {

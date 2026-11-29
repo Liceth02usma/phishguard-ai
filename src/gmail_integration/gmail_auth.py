@@ -11,10 +11,22 @@ SCOPES = ["https://www.googleapis.com/auth/gmail.readonly",
           "https://www.googleapis.com/auth/gmail.modify"]
 
 
+_RAIZ = os.path.join(os.path.dirname(__file__), "..", "..")
+
+
+def ruta_secreto(nombre: str) -> str:
+    """Ruta del archivo: raíz del proyecto o /etc/secrets (Secret Files de Render en Docker)."""
+    for base in (_RAIZ, "/etc/secrets"):
+        ruta = os.path.join(base, nombre)
+        if os.path.exists(ruta):
+            return ruta
+    return os.path.join(_RAIZ, nombre)
+
+
 def authenticate_gmail() -> Credentials:
     creds = None
-    token_path = os.path.join(os.path.dirname(__file__), "..", "..", "token.json")
-    creds_path = os.path.join(os.path.dirname(__file__), "..", "..", "credenciales.json")
+    token_path = ruta_secreto("token.json")
+    creds_path = ruta_secreto("credenciales.json")
 
     if os.path.exists(token_path):
         with open(token_path, "r") as f:
@@ -32,8 +44,11 @@ def authenticate_gmail() -> Credentials:
             flow = InstalledAppFlow.from_client_secrets_file(creds_path, SCOPES)
             creds = flow.run_local_server(port=0)
 
-        with open(token_path, "w") as f:
-            f.write(creds.to_json())
-        logger.info("Token guardado en %s", token_path)
+        try:
+            with open(token_path, "w") as f:
+                f.write(creds.to_json())
+            logger.info("Token guardado en %s", token_path)
+        except OSError as exc:  # Secret Files de Render son de solo lectura
+            logger.warning("No se pudo guardar el token (se usa en memoria): %s", exc)
 
     return creds

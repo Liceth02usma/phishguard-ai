@@ -191,7 +191,8 @@ def test_respaldo_a_groq_si_gemini_falla_y_prioridad_groq() -> None:
     ):
         res = extraer_correo_desde_imagen(_PNG_HEADER, "image/png", transport=transport)
 
-    assert len(llamadas) == 2
+    assert any("generativelanguage.googleapis.com" in u for u in llamadas)
+    assert any("api.groq.com" in u for u in llamadas)
     assert res.proveedor == "groq"
     assert res.remitente == "alerta@banco.example"
 

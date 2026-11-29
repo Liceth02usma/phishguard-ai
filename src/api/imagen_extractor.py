@@ -21,6 +21,10 @@ from src.api.schemas.analisis import ExtraccionImagenResponse
 logger = logging.getLogger(__name__)
 
 GEMINI_VISION_MODELO_DEFAULT: Final[str] = "gemini-2.5-flash-lite"
+GEMINI_VISION_RESPALDOS: Final[tuple[str, ...]] = (
+    "gemini-2.5-flash",
+    "gemini-2.0-flash",
+)
 GROQ_VISION_MODELO_DEFAULT: Final[str] = "meta-llama/llama-4-scout-17b-16e-instruct"
 VISION_TIMEOUT_SEGUNDOS: Final[float] = 25.0
 GEMINI_API_BASE: Final[str] = "https://generativelanguage.googleapis.com/v1beta/models"
@@ -297,13 +301,23 @@ def extraer_correo_desde_imagen(
     intentos: list[tuple[str, str, str]] = []
     for prov in orden:
         if prov == "gemini" and google_key:
-            intentos.append(("gemini", google_key, gemini_modelo))
+            principal_norm = (
+                gemini_modelo.removeprefix("models/").strip()
+                or GEMINI_VISION_MODELO_DEFAULT
+            )
+            modelos_gemini = [principal_norm]
+            for respaldo in GEMINI_VISION_RESPALDOS:
+                if respaldo not in modelos_gemini:
+                    modelos_gemini.append(respaldo)
+            for mod in modelos_gemini:
+                intentos.append(("gemini", google_key, mod))
         elif prov == "groq" and groq_key:
             intentos.append(("groq", groq_key, groq_modelo))
 
     if not intentos:
         raise ServicioNoDisponibleError("vision_ia")
 
+    errores_seguros: list[str] = []
     for prov, key, modelo in intentos:
         try:
             if prov == "gemini":
@@ -315,7 +329,17 @@ def extraer_correo_desde_imagen(
                     imagen_bytes, mime_type, key, modelo, transport=transport
                 )
             return parsear_respuesta_vision(crudo, proveedor=prov, modelo=usado)
+        except httpx.HTTPStatusError as exc:
+            status = exc.response.status_code
+            errores_seguros.append(f"{prov}({modelo}): HTTP {status}")
+            logger.warning(
+                "Extracción de imagen fallida con %s (%s): HTTP %s",
+                prov,
+                modelo,
+                status,
+            )
         except Exception as exc:
+            errores_seguros.append(f"{prov}({modelo}): {type(exc).__name__}")
             logger.warning(
                 "Extracción de imagen fallida con proveedor %s (%s): %s",
                 prov,
@@ -323,4 +347,6 @@ def extraer_correo_desde_imagen(
                 str(exc)[:180],
             )
 
-    raise ServicioNoDisponibleError("vision_ia")
+    err = ServicioNoDisponibleError("vision_ia")
+    err.detalles = "; ".join(errores_seguros[:5])
+    raise err

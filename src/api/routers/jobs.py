@@ -17,6 +17,8 @@ logger = logging.getLogger(__name__)
 # R6: estado real del último ciclo (antes el GET devolvía siempre ceros).
 _ultimo_ciclo: str | None = None
 _fallidos = 0
+_procesados_ultimo_ciclo = 0
+_en_curso = False
 
 
 def _run_ciclo_gmail() -> None:
@@ -25,8 +27,10 @@ def _run_ciclo_gmail() -> None:
     Requiere token.json en la raíz (creado por el primer arranque del poller).
     Falla silenciosamente si las credenciales no están disponibles.
     """
-    global _ultimo_ciclo, _fallidos
+    global _ultimo_ciclo, _fallidos, _procesados_ultimo_ciclo, _en_curso
     _ultimo_ciclo = datetime.now(tz=UTC).isoformat()
+    _en_curso = True
+    procesados = 0
     try:
         from src.gmail_integration.gmail_auth import authenticate_gmail
         from src.gmail_integration.gmail_poller import process_message
@@ -41,15 +45,25 @@ def _run_ciclo_gmail() -> None:
         logger.info("Ciclo manual: %s correos encontrados", len(msg_ids))
         for msg_id in msg_ids:
             process_message(service, msg_id)
+            procesados += 1
+        _procesados_ultimo_ciclo = procesados
     except Exception as exc:
         _fallidos += 1
         logger.warning("Ciclo de polling fallido: %s", exc)
+    finally:
+        _en_curso = False
 
 
 @router.get("")
 async def get_jobs_gmail(_: APIKeyDep) -> dict[str, object]:
     """Estado del poller."""
-    return {"ultimo_ciclo": _ultimo_ciclo, "pendientes": 0, "fallidos": _fallidos}
+    return {
+        "ultimo_ciclo": _ultimo_ciclo,
+        "pendientes": 0,
+        "fallidos": _fallidos,
+        "procesados": _procesados_ultimo_ciclo,
+        "en_curso": _en_curso,
+    }
 
 
 @router.post("/run")
@@ -70,4 +84,6 @@ async def post_jobs_gmail_run(
         "ultimo_ciclo": _ultimo_ciclo,
         "pendientes": 0,
         "fallidos": _fallidos,
+        "procesados": _procesados_ultimo_ciclo,
+        "en_curso": True,
     }

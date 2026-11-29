@@ -404,8 +404,12 @@ async def list_analyses(
         default=LIMITE_PAGINACION_DEFAULT, ge=1, le=LIMITE_PAGINACION_MAX
     ),
 ) -> AnalisisPaginadoResponse:
-    """Lista paginada de análisis con filtros."""
-    docs = repo.listar(_filtro(veredicto, severidad, q, desde, hasta))
+    """Lista paginada de análisis con filtros (más recientes primero)."""
+    docs = sorted(
+        repo.listar(_filtro(veredicto, severidad, q, desde, hasta)),
+        key=lambda d: str(d.get("fecha", "")),
+        reverse=True,
+    )
     total = len(docs)
     start = (pagina - 1) * limite
     end = start + limite
@@ -428,7 +432,11 @@ async def export_csv(
     hasta: datetime | None = Query(default=None),
 ) -> StreamingResponse:
     """Exportación CSV (FR-004, AC-API-08), con los mismos filtros que la lista (R7)."""
-    docs = repo.listar(_filtro(veredicto, severidad, q, desde, hasta))
+    docs = sorted(
+        repo.listar(_filtro(veredicto, severidad, q, desde, hasta)),
+        key=lambda d: str(d.get("fecha", "")),
+        reverse=True,
+    )
     items = [persistido_a_response(d) for d in docs]
     csv_content = generar_csv(items)
 

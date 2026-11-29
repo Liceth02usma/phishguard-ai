@@ -20,6 +20,30 @@ services:
       - key: LLM_MAX_DIARIO
         value: "100"
       - key: ACCIONES_DRY_RUN
-        value: "true"
+        value: "false"       # acciones reales: marca leído/etiqueta/archiva y crea tickets
+      - key: JIRA_INSTANCE_URL
+        sync: false
+      - key: JIRA_USER_EMAIL
+        sync: false
+      - key: JIRA_API_TOKEN
+        sync: false
+      - key: JIRA_PROYECTO   # clave del proyecto del tablero (default SCRUM)
+        sync: false
+      - key: JIRA_TIPO_TICKET  # tipo de issue (default Tarea)
+        sync: false
+      - key: HCTI_API_ID
+        sync: false
+      - key: HCTI_API_KEY
+        sync: false
       - key: CORS_ORIGINS
-        value: ""
+        value: "https://phishing-front.pages.dev"
+      - key: FRONT_URL
+        value: "https://phishing-front.pages.dev"
+      - key: GOOGLE_OAUTH_CLIENT_ID
+        sync: false
+      - key: GOOGLE_OAUTH_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_OAUTH_REDIRECT_URI
+        value: "https://phishguard-ai-vos4.onrender.com/api/cuentas/google/callback"
+      - key: TOKEN_CIFRADO_KEY    # Fernet: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+        sync: false

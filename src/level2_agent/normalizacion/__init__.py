@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from email.utils import getaddresses
 from typing import Any, Literal
 
 from src.level2_agent.models import Cabecera, EmailData
@@ -66,11 +67,11 @@ def _primera_cabecera(cabeceras: list[Cabecera], nombre: str) -> str:
 
 
 def _destinatario_limpio(to_crudo: str) -> str:
-    """Extrae la dirección del destinatario de un valor `To` con nombre visible."""
-    to_crudo = to_crudo.strip()
-    if "<" in to_crudo:
-        return to_crudo.split("<")[-1].split(">")[0].strip()
-    return to_crudo
+    """Primera dirección del valor `To` (con nombre visible o lista); vacío si no hay ninguna."""
+    for _, direccion in getaddresses([to_crudo]):
+        if "@" in direccion:
+            return direccion.strip()
+    return ""
 
 
 def _headers_legado(cabeceras: list[Cabecera]) -> str:

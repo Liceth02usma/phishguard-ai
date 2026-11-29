@@ -156,7 +156,7 @@ def ejecutar_acciones(
             huella_campaña=huella,
             procesado=True,
         )
-        _registrar_procesado(msg_id, resultado)
+        # Sin _registrar_procesado: el dry-run no debe impedir la ejecución real posterior.
         return resultado
 
     # 4. Ejecutar acciones reales
@@ -195,7 +195,9 @@ def ejecutar_acciones(
         ticket_key=ticket_key,
         procesado=True,
     )
-    _registrar_procesado(msg_id, resultado)
+    # Un fallo (p. ej. Jira) no se memoriza: la siguiente pasada lo reintenta.
+    if not any(r.motivo.startswith("error_") for r in resultados):
+        _registrar_procesado(msg_id, resultado)
     return resultado
 
 
@@ -283,15 +285,16 @@ def _ejecutar_accion(
         if screenshot_url:
             descripcion = (
                 f"📸 Evidencia visual del correo:\n"
-                f"{screenshot_url}\n\n"
+                f"!{screenshot_url}!\n\n"
                 f"---\n\n"
                 f"{descripcion}"
             )
 
         campos = {
             "fields": {
-                "project": {"key": JIRA_PROYECTO},
-                "issuetype": {"name": JIRA_TIPO_TICKET},
+                "project": {"key": os.environ.get("JIRA_PROYECTO") or JIRA_PROYECTO},
+                "issuetype": {"name": os.environ.get("JIRA_TIPO_TICKET") or JIRA_TIPO_TICKET},
+                "labels": [f"huella-{huella}"],
                 "summary": summary,
                 "priority": {"name": prioridad},
                 "description": sanear_texto_jira(descripcion),
@@ -305,6 +308,7 @@ def _ejecutar_accion(
                 detalle=res.issue_key,
             )
         else:
+            logger.warning("Jira no creó el ticket de %s: %s", msg_id, res.error)
             return ResultadoAccion(
                 accion=accion, destino="jira", identificador=msg_id,
                 ejecutada=False, motivo="error_jira", timestamp=ts,

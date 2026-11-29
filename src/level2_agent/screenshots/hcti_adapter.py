@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import logging
 import os
+from html import escape
 from typing import Any
 
 import httpx
@@ -35,6 +36,13 @@ def _credenciales_disponibles() -> bool:
     )
 
 
+def html_para_captura(html: str, texto: str) -> str:
+    """HTML a capturar: el del correo o, si es solo texto, el texto escapado en <pre>."""
+    if html.strip():
+        return html
+    return f"<pre>{escape(texto)}</pre>" if texto.strip() else ""
+
+
 def generar_screenshot(html: str) -> str | None:
     """Genera un screenshot del HTML vía HCTI.
 
@@ -54,7 +62,7 @@ def generar_screenshot(html: str) -> str | None:
     api_key = os.environ.get("HCTI_API_KEY", "").strip()
 
     if not api_id or not api_key:
-        logger.debug("HCTI no configurado. Screenshot omitido.")
+        logger.warning("HCTI_API_ID/HCTI_API_KEY no configurados: screenshot omitido.")
         return None
 
     try:

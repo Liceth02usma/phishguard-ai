@@ -90,8 +90,8 @@ def test_degrada_a_memoria_si_mongo_cae(monkeypatch) -> None:  # type: ignore[no
     assert all(a.motivo == "idempotencia" for a in r2.acciones), r2
 
 
-def test_dry_run_registra_en_memoria_sin_uri(monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    """DRY_RUN sin URI: simulacro registrado en memoria, sin tocar la BD."""
+def test_dry_run_no_toca_mongo_ni_se_memoriza_sin_uri(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """DRY_RUN sin URI: no toca la BD ni se memoriza (Bloque B: no bloquea la ejecución real)."""
     import pymongo
 
     def _bomba(*args: object, **kwargs: object) -> object:
@@ -111,4 +111,4 @@ def test_dry_run_registra_en_memoria_sin_uri(monkeypatch) -> None:  # type: igno
     assert len(gmail.llamadas) == 0 and len(jira.llamadas) == 0
 
     r2 = ejecutar_acciones(entrada, gmail=gmail, jira=jira, ahora=TS)
-    assert all(a.motivo == "idempotencia" for a in r2.acciones), r2
+    assert all(a.motivo == "dry_run" for a in r2.acciones), r2

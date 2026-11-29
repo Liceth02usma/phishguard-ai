@@ -129,6 +129,7 @@ def process_message(service: Any, msg_id: str) -> None:
             )
             from src.level2_agent.acciones.gmail_adapter import GmailReal
             from src.level2_agent.acciones.jira_adapter import JiraReal
+            from src.level2_agent.screenshots import html_para_captura
 
             entrada_acciones = EntradaAcciones(
                 veredicto=report.veredicto,  # type: ignore[arg-type]
@@ -139,7 +140,7 @@ def process_message(service: Any, msg_id: str) -> None:
                 urls=list(email_data.urls),
                 reporte=report,
                 origen="gmail",
-                html_body=email_data.htmlBody,
+                html_body=html_para_captura(email_data.htmlBody, email_data.textBody),
             )
             gmail_adapter = GmailReal(service)
             jira_adapter = JiraReal()

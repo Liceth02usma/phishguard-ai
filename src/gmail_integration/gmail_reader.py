@@ -60,3 +60,4 @@ def move_to_label(service, msg_id, label_name="Phishing Alertas"):
         userId="me", id=msg_id,
         body={"addLabelIds": [label_id], "removeLabelIds": ["UNREAD"]}
     ).execute()
+    return label_id

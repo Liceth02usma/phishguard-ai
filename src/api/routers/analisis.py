@@ -179,7 +179,7 @@ async def post_analyses(
             # A2: el destinatario es `to`, no el remitente. Con
             # recipient=from se perdía el gen dominio_externo (el de mayor
             # peso, +2.26) y un phishing real caía de 100 a 71.
-            recipient=destinatario or remitente,
+            recipient=destinatario,
             textBody=cuerpo_texto,
             htmlBody=cuerpo_html,
             headers=headers_json,
@@ -321,6 +321,7 @@ async def post_analyses(
             from src.level2_agent.acciones.ejecutor import ejecutar_acciones
             from src.level2_agent.acciones.jira_adapter import JiraReal
             from src.level2_agent.acciones.modelos import EntradaAcciones
+            from src.level2_agent.screenshots import html_para_captura
 
             # Construir entrada completa con el reporte del pipeline
             entrada_acc = EntradaAcciones(
@@ -332,6 +333,7 @@ async def post_analyses(
                 urls=[u.url for u in resp.resultado.urls] if resp.resultado.urls else [],
                 reporte=report,
                 origen="api",
+                html_body=html_para_captura(cuerpo_html, cuerpo_texto),
             )
             resultado_acc = ejecutar_acciones(
                 entrada_acc, jira=JiraReal(),

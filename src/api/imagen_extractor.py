@@ -53,9 +53,10 @@ PROMPT_EXTRACCION_CORREO: Final[str] = (
     'campo "De" / "From". Si está partida en varias líneas, únela completa '
     "(sin espacios). Si no es visible, usa cadena vacía.\n"
     '2) "destinatario": extrae ÚNICAMENTE la dirección de correo electrónico '
-    'del campo "Para" / "To" / "Cc" / "Cco" / "Bcc". Si está partida en 2 líneas '
+    'del campo "Para" / "To" (ignora Cc, Cco y copias). Si está partida en 2 líneas '
     '(ej. "gestudiantes.ingenieriasistemas" + ".d@ucaldas.edu.co"), únela en una '
-    "sola dirección sin espacios.\n"
+    "sola dirección sin espacios. Si el campo no es visible o no es legible, usa "
+    "cadena vacía: no inventes ni deduzcas la dirección.\n"
     '3) "asunto": reconstruye el asunto completo aunque ocupe varias líneas, '
     'eliminando etiquetas o badges de carpeta ("Recibidos", "Inbox", "Spam").\n'
     '4) "cuerpo": transcribe únicamente el texto real del mensaje, sin barras de '

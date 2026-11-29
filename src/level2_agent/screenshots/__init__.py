@@ -10,10 +10,12 @@ from .hcti_adapter import (
     HCTI_API_URL,
     HCTI_TIMEOUT_SEGUNDOS,
     generar_screenshot,
+    html_para_captura,
 )
 
 __all__ = [
     "HCTI_API_URL",
     "HCTI_TIMEOUT_SEGUNDOS",
     "generar_screenshot",
+    "html_para_captura",
 ]

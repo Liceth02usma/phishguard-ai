@@ -7,10 +7,13 @@ sanear_texto_jira escapa HTML, markup Jira y trunca (AC-ACT-04).
 
 from __future__ import annotations
 
+import logging
 import re
 from typing import Any, Protocol
 
 from .modelos import MAX_CHARS_DESCRIPCION_JIRA, ResultadoJira
+
+logger = logging.getLogger(__name__)
 
 __all__ = ["JiraAdapter", "JiraReal", "ResultadoJira", "sanear_texto_jira"]
 
@@ -86,11 +89,11 @@ class JiraReal:
         try:
             import requests
 
-            jql = f'cf[huella_campaña] = "{huella}"'
+            jql = f'labels = "huella-{huella}"'
             auth = (email, token)
             response = requests.get(
-                f"{url.rstrip('/')}/rest/api/2/search",
-                params={"jql": jql, "maxResults": "1"},
+                f"{url.rstrip('/')}/rest/api/3/search/jql",
+                params={"jql": jql, "maxResults": "1", "fields": "key"},
                 auth=auth,
                 timeout=15,
             )
@@ -99,7 +102,8 @@ class JiraReal:
             if issues:
                 return str(issues[0]["key"])
             return None
-        except Exception:
+        except Exception as e:
+            logger.warning("Búsqueda de huella en Jira falló: %s", e)
             return None
 
     def vincular(self, key_origen: str, key_destino: str) -> None:

@@ -8,7 +8,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 
 ENV PYTHONPATH=/app
-ENV ACCIONES_DRY_RUN=true
 
 EXPOSE 8000
 

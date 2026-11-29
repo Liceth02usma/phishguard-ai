@@ -48,7 +48,7 @@ class GmailReal:
 
     def archivar(self, msg_id: str) -> None:
         """Quita de la bandeja (remove INBOX label)."""
-        self._service.messages().modify(
+        self._service.users().messages().modify(
             userId="me",
             id=msg_id,
             body={"removeLabelIds": ["INBOX"]},
@@ -63,7 +63,7 @@ class GmailReal:
     def crear_etiqueta(self, nombre: str) -> str:
         """Crea la etiqueta si no existe. Retorna su ID."""
         result = (
-            self._service.labels()
+            self._service.users().labels()
             .list(userId="me")
             .execute()
         )
@@ -71,7 +71,7 @@ class GmailReal:
             if label.get("name") == nombre:
                 return str(label["id"])
         new_label = (
-            self._service.labels()
+            self._service.users().labels()
             .create(userId="me", body={"name": nombre})
             .execute()
         )

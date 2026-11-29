@@ -226,3 +226,15 @@ def test_remitente_flujo_completo(
 
     assert "entrada" in capturas, "ejecutar_acciones no fue invocado"
     assert capturas["entrada"].remitente == "juan.perez@empresa.com"
+
+
+def test_process_message_omite_correo_ya_analizado(monkeypatch) -> None:
+    from unittest.mock import MagicMock
+
+    from src.gmail_integration import gmail_poller
+
+    monkeypatch.setattr(gmail_poller, "_ya_analizado", lambda _id: True)
+    leer = MagicMock()
+    monkeypatch.setattr(gmail_poller, "get_message_raw", leer)
+    gmail_poller.process_message(MagicMock(), "abc")
+    leer.assert_not_called()

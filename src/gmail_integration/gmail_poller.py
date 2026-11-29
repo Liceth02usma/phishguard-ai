@@ -98,7 +98,21 @@ def _severidad_para_acciones(nivel: str) -> str:
     return "Critico" if nivel == "Crítico" else nivel
 
 
+def _ya_analizado(msg_id: str) -> bool:
+    """True si el correo ya está en Mongo: evita reanalizarlo (cuota LLM) y el E11000."""
+    try:
+        from src.level2_agent.persistencia.repositorio import RepositorioReal
+
+        return RepositorioReal().buscar(msg_id) is not None
+    except Exception as e:  # si Mongo falla se analiza igual, como antes
+        logger.warning("No se pudo comprobar duplicado %s: %s", msg_id, e)
+        return False
+
+
 def process_message(service: Any, msg_id: str) -> None:
+    if _ya_analizado(msg_id):
+        logger.info("Correo %s ya analizado: se omite", msg_id)
+        return
     try:
         t0 = time.monotonic()
         raw_bytes = get_message_raw(service, msg_id)

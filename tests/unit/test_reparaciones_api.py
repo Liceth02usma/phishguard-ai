@@ -127,3 +127,11 @@ def test_r7_csv_respeta_filtro_veredicto(client: TestClient) -> None:
     assert r.status_code == 200
     assert "malicioso" in r.text
     assert "sin_indicadores" not in r.text
+
+
+def test_lista_de_analisis_devuelve_los_mas_recientes_primero(client: TestClient) -> None:
+    for muestra in ("benign", "malicious"):
+        client.post("/api/analyses", json={"modo": "muestra", "muestra": muestra}, headers=HDR)
+    items = client.get("/api/analyses", headers=HDR).json()["items"]
+    fechas = [i["creado_en"] for i in items]
+    assert fechas == sorted(fechas, reverse=True)

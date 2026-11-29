@@ -239,3 +239,25 @@ class MuestraResponse(BaseModel):
     nombre: str = Field(description="Nombre")
     descripcion: str = Field(description="Descripción")
     contenido: str = Field(description="Texto del correo de ejemplo")
+
+
+class ExtraccionImagenResponse(BaseModel):
+    """Resultado estructurado de extraer un correo desde captura con Visión IA."""
+
+    remitente: str = Field(default="", description="Correo electrónico del remitente")
+    destinatario: str = Field(
+        default="", description="Correo electrónico del destinatario"
+    )
+    asunto: str = Field(default="", description="Asunto del correo")
+    cuerpo: str = Field(default="", description="Cuerpo limpio del mensaje")
+    urls_detectadas: list[str] = Field(
+        default_factory=list, description="URLs visibles detectadas en la captura"
+    )
+    advertencias: list[str] = Field(
+        default_factory=list, description="Advertencias sobre campos faltantes"
+    )
+    confianza: int = Field(
+        default=0, ge=0, le=100, description="Nivel de confianza estimado (0-100)"
+    )
+    proveedor: str = Field(default="gemini", description="Proveedor IA utilizado")
+    modelo: str = Field(default="", description="Identificador del modelo utilizado")

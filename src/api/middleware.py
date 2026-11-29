@@ -39,8 +39,11 @@ class RateLimiter:
             return
 
         request = Request(scope)
-        # Solo limitar POST /api/analyses
-        if request.method != "POST" or request.url.path != "/api/analyses":
+        # Limitar POST /api/analyses y /api/analyses/extract-image
+        if request.method != "POST" or request.url.path not in (
+            "/api/analyses",
+            "/api/analyses/extract-image",
+        ):
             await self.app(scope, receive, send)
             return
 

@@ -1,4 +1,4 @@
-﻿"""FastAPI application factory (spec 012, M14).
+"""FastAPI application factory (spec 012, M14).
 
 create_app() → FastAPI con routers, middleware, exception handlers.
 """
@@ -27,7 +27,7 @@ from .persistence_repos import (
     RepositorioAnalisisDoble,
     RepositorioReal,
 )
-from .routers import analisis, integraciones, jobs, metricas, muestras, salud
+from .routers import analisis, imagen, integraciones, jobs, metricas, muestras, salud
 
 logger = logging.getLogger(__name__)
 
@@ -138,6 +138,7 @@ def create_app() -> FastAPI:
     app.include_router(salud.router, include_in_schema=False)
     app.include_router(integraciones.router, prefix=API_PREFIX)
     app.include_router(muestras.router, prefix=API_PREFIX)
+    app.include_router(imagen.router, prefix=API_PREFIX)
     app.include_router(analisis.router, prefix=API_PREFIX)
     app.include_router(metricas.router, prefix=API_PREFIX)
     app.include_router(jobs.router, prefix=API_PREFIX)

@@ -1,4 +1,4 @@
-﻿"""Configuración de la API REST (spec 012, M14).
+"""Configuración de la API REST (spec 012, M14).
 
 Settings cargadas desde variables de entorno.
 Constantes de rate limit, CSV, paginación, etc.
@@ -35,6 +35,16 @@ MULTIPART_MAX_MB: Final[int] = 25
 """FR-001: máximo tamaño de archivo EML."""
 
 MULTIPART_MAX_BYTES: Final[int] = MULTIPART_MAX_MB * 1024 * 1024
+
+IMAGEN_MAX_MB: Final[int] = 10
+"""Máximo tamaño de imagen para extracción desde captura."""
+
+IMAGEN_MAX_BYTES: Final[int] = IMAGEN_MAX_MB * 1024 * 1024
+
+IMAGEN_MIME_PERMITIDOS: Final[frozenset[str]] = frozenset(
+    {"image/png", "image/jpeg", "image/webp"}
+)
+"""Formatos de imagen soportados para extracción con Visión IA."""
 
 # --- Pegar (JSON) ---
 PEGAR_MAX_BYTES: Final[int] = 1_000_000

@@ -339,10 +339,28 @@ def _veredicto_a_report(
         report.veredicto = "malicioso"
         return report
     elif veredicto_str == "sospechoso":
-        report = generate_malicious_report(score, genes)
-        report.resumen = "⚠️ Correo sospechoso: " + report.resumen
-        report.es_phishing = True
-        report.nivel_severidad = SEVERIDAD_MEDIO
+        salida_ia = getattr(resultado_agente, "salida", None)
+        inds = [g.get("caracteristica", str(g)) for g in genes]
+        if salida_ia is not None:
+            return PhishingReport(
+                resumen=salida_ia.resumen,
+                analisis_tecnico=salida_ia.analisis_tecnico,
+                es_phishing=True,
+                indicadores_phishing=list(salida_ia.indicadores_phishing) or inds,
+                nivel_severidad=SEVERIDAD_MEDIO,
+                justificacion_veredicto=salida_ia.justificacion_veredicto,
+                veredicto="sospechoso",
+            )
+        ev = "\n".join(f"- Indicador activado: {i}" for i in inds) or "- Riesgo moderado detectado."
+        return PhishingReport(
+            resumen="Se detectaron señales de riesgo moderado que requieren verificación antes de interactuar.",
+            analisis_tecnico=f"Score acumulado de {score:.0f}/100 (rango intermedio {SCORE_UMBRAL_BAJO}-{SCORE_UMBRAL_ALTO}).",
+            es_phishing=True,
+            indicadores_phishing=inds,
+            nivel_severidad=SEVERIDAD_MEDIO,
+            justificacion_veredicto=f"Señales de precaución detectadas:\n\n{ev}\n\nValide el origen antes de abrir enlaces.",
+            veredicto="sospechoso",
+        )
         report.veredicto = "sospechoso"
         return report
     elif veredicto_str == "revision_manual":

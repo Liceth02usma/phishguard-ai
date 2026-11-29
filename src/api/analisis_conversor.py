@@ -76,6 +76,29 @@ def _detalle_persistible(resultado: ResultadoResponse) -> dict[str, object]:
     return datos
 
 
+def _extraer_remitente_correo(correo: dict[str, Any]) -> str:
+    """Obtiene el remitente desde formato API ('remitente') o Gmail ('headers'/'cabeceras')."""
+    directo = correo.get("remitente")
+    if isinstance(directo, str) and directo.strip():
+        return directo.strip()
+
+    headers = headers_como_dict(correo.get("headers"))
+    for clave, valor in headers.items():
+        if clave.lower() == "from" and valor.strip():
+            return valor.strip()
+
+    cabeceras = correo.get("cabeceras")
+    if isinstance(cabeceras, list):
+        for cab in cabeceras:
+            if (
+                isinstance(cab, dict)
+                and str(cab.get("nombre", "")).lower() == "from"
+                and str(cab.get("valor", "")).strip()
+            ):
+                return str(cab["valor"]).strip()
+    return ""
+
+
 def persistido_a_response(doc: dict[str, Any]) -> AnalisisResponse:
     """Convierte un documento persistido en :class:`AnalisisResponse`.
 
@@ -88,6 +111,8 @@ def persistido_a_response(doc: dict[str, Any]) -> AnalisisResponse:
     )
 
     correo = doc.get("correo_enmascarado", {})
+    if not isinstance(correo, dict):
+        correo = {}
     detalle: dict[str, Any] = doc.get("resultado") or {}
 
     # Mapear modo de persistencia a modo de API
@@ -107,6 +132,9 @@ def persistido_a_response(doc: dict[str, Any]) -> AnalisisResponse:
         "resumen": "",
     }
 
+    asunto_correo = str(correo.get("asunto") or correo.get("subject") or "")
+    cuerpo_correo = str(correo.get("texto_limpio") or correo.get("textBody") or "")
+
     return AnalisisResponse(
         id=str(doc.get("message_id", "")),
         origen=doc.get("origen", "api"),
@@ -114,9 +142,9 @@ def persistido_a_response(doc: dict[str, Any]) -> AnalisisResponse:
         creado_en=doc.get("fecha", datetime.now(tz=UTC)),
         duracion_ms=doc.get("duracion_ms", 0),
         correo=CorreoResponse(
-            remitente=correo.get("remitente", ""),
-            asunto=correo.get("asunto", ""),
-            cuerpo_enmascarado=correo.get("texto_limpio", ""),
+            remitente=_extraer_remitente_correo(correo),
+            asunto=asunto_correo,
+            cuerpo_enmascarado=cuerpo_correo,
         ),
         resultado=ResultadoResponse(**{**base, **detalle}),
         accion=AccionResponse(

@@ -302,3 +302,30 @@ def test_endpoint_extract_image_validaciones_auth_y_exito() -> None:
         assert body["confianza"] == 96
     finally:
         os.environ.pop("API_KEY", None)
+
+
+@pytest.mark.ac("AC-API-11")
+def test_persistido_a_response_extrae_asunto_y_remitente_desde_formato_gmail() -> None:
+    """Los correos persistidos desde Gmail (subject/headers) muestran asunto y remitente reales."""
+    from src.api.analisis_conversor import persistido_a_response
+
+    doc = {
+        "message_id": "1a22995a36d2d8be",
+        "origen": "gmail",
+        "modo": "produccion",
+        "fecha": "2026-11-29T23:17:55.658527Z",
+        "duracion_ms": 1200,
+        "correo_enmascarado": {
+            "subject": "Invitación de GitHub",
+            "headers": json.dumps({"From": "n***@github.com", "To": "u***@ucaldas.edu.co"}),
+            "textBody": "Te invitaron al repositorio.",
+        },
+        "score_final": 47,
+        "ruta": "heuristica",
+        "veredicto": "sospechoso",
+        "nivel_severidad": "Medio",
+    }
+    resp = persistido_a_response(doc)
+    assert resp.correo.asunto == "Invitación de GitHub"
+    assert resp.correo.remitente == "n***@github.com"
+    assert resp.correo.cuerpo_enmascarado == "Te invitaron al repositorio."

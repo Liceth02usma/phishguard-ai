@@ -41,4 +41,7 @@ DESCRIPCIONES_INDICADORES: dict[str, str] = {
     "multiples_urls": "El correo contiene varias URLs.",
     "premio_sorteo_es": "Ofrece un premio, sorteo o regalo (ganaste, reclama, iPhone...).",
     "solicita_datos_financieros_es": "Pide datos financieros: tarjeta, CVV, transferencia o cuenta bancaria.",
+    "urgencia_es": "Presiona con un plazo inmediato (antes del cierre de hoy, de inmediato).",
+    "documento_compartido_es": "Pide revisar o aprobar un documento en un portal externo.",
+    "factura_pago_es": "Menciona una factura pendiente, orden de compra o despacho.",
 }

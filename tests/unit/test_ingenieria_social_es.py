@@ -1,3 +1,4 @@
+# ruff: noqa: E501  (corpus de correos en español: líneas largas intencionales)
 """Ingeniería social en español (genes 32 y 33): 10 correos clásicos, sin URL.
 
 Phishing (P1–P5): premios/sorteos y datos financieros deben superar el umbral
@@ -23,6 +24,13 @@ CORREOS: list[tuple[str, str, str, str]] = [
      "Participe en el sorteo y gane un iPhone. Solo necesita confirmar sus datos."),
     ("P4 tarjeta y CVV", "phishing", "Actualización de facturación",
      "Por favor envíenos su número de tarjeta de crédito y el CVV para reembolsarle $320."),
+    ("P6 obvio: banco con IP y clave dinámica", "phishing", "URGENTE: Su cuenta bancaria a sido SUSPENDIDA!!! Verifique ahora",
+     "Estimado cliente, detectamos un inicio de sesion no autorizado. Tiene 24 horas para confirmar su identidad "
+     "o su cuenta sera cerrada. Haga clic en el siguiente enlace e ingrese su usuario, contraseña y clave dinámica de inmediato: "
+     "http://198.51.100.42/login-banco/verificar-datos.php"),
+    ("P7 intermedio: factura y portal sin URL", "phishing", "Re: Actualización de tarifario Q4 y factura pendiente #4082",
+     "Te comparto la versión corregida de la factura #4082. Puedes revisarlo y aprobarlo directamente desde aquí: "
+     "Ver documento en Portal Corporativo. Por favor confírmame antes del cierre de hoy si los montos coinciden con tu orden de compra para proceder con el despacho."),
     ("P5 transferencia", "phishing", "Reembolso pendiente",
      "Necesitamos que realice una transferencia a nuestra cuenta bancaria para liberar su pago."),
     ("B1 reunion equipo", "benigno", "Reunión de equipo mañana",
@@ -36,6 +44,10 @@ CORREOS: list[tuple[str, str, str, str]] = [
      "Gracias por tu compra."),
     ("B4 informe adjunto", "benigno", "Informe de ventas adjunto",
      "Te comparto el informe de ventas del mes. Cualquier duda me avisas. Saludos."),
+    ("B6 cambio de contraseña notificado", "benigno", "Confirmación de cambio de contraseña en tu cuenta",
+     "Hola, Carlos: te confirmamos que la contraseña de tu cuenta se actualizó correctamente hoy a las 10:42 a. m. "
+     "Si realizaste este cambio, no necesitas hacer nada más. Si no reconoces esta actividad, revisa "
+     "https://www.empresa-ejemplo.com/ayuda/seguridad-cuenta"),
     ("B5 felicitacion con premio (falso positivo conocido)", "benigno_dificil",
      "Felicitaciones al equipo",
      "El equipo recibió el premio a la innovación de la feria de este año. "
@@ -88,3 +100,10 @@ def test_iphone_con_datos_bancarios_activa_ambos_genes() -> None:
     _, genes = _score(CORREOS[0][2], CORREOS[0][3])
     assert "premio_sorteo_es" in genes
     assert "solicita_datos_financieros_es" in genes
+
+
+def test_phishing_obvio_es_malicioso_directo() -> None:
+    """P6 (banco con URL en IP y clave dinámica) debe superar 76: malicioso sin agente."""
+    nombre, _, asunto, cuerpo = next(c for c in CORREOS if c[0].startswith("P6"))
+    score, genes = _score(asunto, cuerpo)
+    assert score >= 76, f"{nombre}: score {score} < 76 (genes {genes})"

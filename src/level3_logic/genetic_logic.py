@@ -26,6 +26,7 @@ MAPEO_INDICES = [
     "url_acortada", "url_con_ip", "mismatch_dominio_url",
     "protocolo_http_inseguro", "palabras_clave_url", "multiples_urls",
     "premio_sorteo_es", "solicita_datos_financieros_es",
+    "urgencia_es", "documento_compartido_es", "factura_pago_es",
 ]
 
 # Ingeniería social en español (asunto + cuerpo; funciona sin URL).
@@ -38,6 +39,15 @@ PALABRAS_FINANCIERO_ES = [
     "numero de tarjeta", "cvv", "código de seguridad", "codigo de seguridad",
     "transferencia", "cuenta bancaria", "iban",
 ]
+# Correos de suplantación corporativa sin URL: plazo, documento a aprobar, factura.
+PALABRAS_URGENCIA_ES = [
+    "cierre de hoy", "antes de hoy", "hoy mismo", "de inmediato",
+]
+PALABRAS_DOCUMENTO_ES = [
+    "ver documento", "portal corporativo", "portal documental", "aprobarlo directamente",
+    "revisar y aprobar", "revisarlo y aprobarlo",
+]
+PALABRAS_FACTURA_ES = ["factura pendiente", "orden de compra", "despacho"]
 
 FREE_DOMAINS = [
     "gmail.com", "yahoo.com", "outlook.com", "hotmail.com", "live.com",
@@ -421,6 +431,9 @@ def evaluate(email_data: Dict[str, Any], config: Optional[ConfigGenetico] = None
     texto_es = subject_lower + " " + full_body_lower
     genes[32] = int(_contiene_alguna(PALABRAS_PREMIO_ES, texto_es))
     genes[33] = int(_contiene_alguna(PALABRAS_FINANCIERO_ES, texto_es))
+    genes[34] = int(_contiene_alguna(PALABRAS_URGENCIA_ES, texto_es))
+    genes[35] = int(_contiene_alguna(PALABRAS_DOCUMENTO_ES, texto_es))
+    genes[36] = int(_contiene_alguna(PALABRAS_FACTURA_ES, texto_es))
 
     # FR-001: scoring con coeficientes del modelo entrenado
     from src.level3_logic.modelo import predecir_probabilidad

@@ -1,0 +1,22 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+______________ test_la_descripcion_explica_por_que_es_peligroso _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020EB8786A10>
+
+    def test_la_descripcion_explica_por_que_es_peligroso(monkeypatch: pytest.MonkeyPatch) -> None:
+        from src.api.indicadores import DESCRIPCIONES_INDICADORES
+    
+        monkeypatch.setenv("ACCIONES_DRY_RUN", "false")
+        entrada = _entrada("b-porque")
+        entrada.reporte.justificacion_veredicto = "Pide dinero para reclamar un premio falso"
+        jira = _jira()
+        _ejecutar(entrada, jira)
+        descripcion = jira.crear_ticket.call_args[0][0]["fields"]["description"]
+>       assert "Por qué se considera peligroso" in descripcion
+E       AssertionError: assert 'Por qué se considera peligroso' in 't'
+
+tests\unit\test_fix_b_jira.py:122: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/test_fix_b_jira.py::test_la_descripcion_explica_por_que_es_peligroso
+1 failed, 6 deselected in 2.47s

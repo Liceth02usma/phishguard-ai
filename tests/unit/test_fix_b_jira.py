@@ -108,3 +108,19 @@ def test_buscar_por_huella_usa_jql_valido_de_labels(monkeypatch: pytest.MonkeyPa
     jql = get.call_args.kwargs["params"]["jql"]
     assert url.endswith("/rest/api/3/search/jql")
     assert 'labels = "huella-abc123"' in jql and "cf[" not in jql
+
+
+def test_la_descripcion_explica_por_que_es_peligroso(monkeypatch: pytest.MonkeyPatch) -> None:
+    from src.api.indicadores import DESCRIPCIONES_INDICADORES
+
+    monkeypatch.setenv("ACCIONES_DRY_RUN", "false")
+    entrada = _entrada("b-porque")
+    entrada.reporte.justificacion_veredicto = "Pide dinero para reclamar un premio falso"
+    entrada.reporte.indicadores_phishing = ["asunto_premio"]
+    jira = _jira()
+    _ejecutar(entrada, jira)
+    descripcion = jira.crear_ticket.call_args[0][0]["fields"]["description"]
+    assert "Por qué se considera peligroso" in descripcion
+    assert "Pide dinero para reclamar un premio falso" in descripcion
+    assert DESCRIPCIONES_INDICADORES["asunto_premio"] in descripcion
+    assert "malicioso" in descripcion and "Alto" in descripcion

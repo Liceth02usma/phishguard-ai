@@ -45,6 +45,26 @@ def _dry_run_activo() -> bool:
     return val.lower() in ("true", "1", "yes")
 
 
+def _descripcion_ticket(entrada: EntradaAcciones) -> str:
+    """Cuerpo del ticket: por qué el correo se considera peligroso, para el analista SOC."""
+    from src.api.indicadores import DESCRIPCIONES_INDICADORES
+
+    r = entrada.reporte
+    score = r.score_final if r.score_final is not None else r.score_clasificador
+    indicadores = "\n".join(
+        f"* {DESCRIPCIONES_INDICADORES.get(i, i)}" for i in (r.indicadores_phishing or [])
+    ) or "* (sin indicadores)"
+    return (
+        f"*Veredicto:* {entrada.veredicto} | *Severidad:* {entrada.nivel_severidad}"
+        f" | *Score:* {score if score is not None else 'n/d'}\n"
+        f"*Remitente:* {entrada.remitente} | *Asunto:* {entrada.asunto}\n\n"
+        f"*Por qué se considera peligroso:*\n{r.justificacion_veredicto}\n\n"
+        f"*Indicadores detectados:*\n{indicadores}\n\n"
+        f"*Resumen:*\n{r.resumen}\n\n"
+        f"*Análisis técnico:*\n{r.analisis_tecnico}"
+    )
+
+
 def _ya_procesado(message_id: str) -> ResultadoAcciones | None:
     """Consulta si el message_id ya fue procesado (idempotencia)."""
     # MongoDB lookup si disponible
@@ -281,7 +301,7 @@ def _ejecutar_accion(
         )
 
         # Construir descripción con screenshot si está disponible
-        descripcion = entrada.reporte.analisis_tecnico
+        descripcion = _descripcion_ticket(entrada)
         if screenshot_url:
             descripcion = (
                 f"📸 Evidencia visual del correo:\n"

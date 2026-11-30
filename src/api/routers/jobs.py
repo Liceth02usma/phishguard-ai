@@ -33,15 +33,12 @@ def _run_ciclo_gmail() -> None:
     procesados = 0
     try:
         from src.gmail_integration.gmail_auth import authenticate_gmail
-        from src.gmail_integration.gmail_poller import process_message
-        from src.gmail_integration.gmail_reader import (
-            get_gmail_service,
-            list_unread_messages,
-        )
+        from src.gmail_integration.gmail_poller import listar_pendientes, process_message
+        from src.gmail_integration.gmail_reader import get_gmail_service
 
         creds = authenticate_gmail()
         service = get_gmail_service(creds)
-        msg_ids = list_unread_messages(service, max_results=5)
+        msg_ids = listar_pendientes(service)
         logger.info("Ciclo manual: %s correos encontrados", len(msg_ids))
         for msg_id in msg_ids:
             process_message(service, msg_id)

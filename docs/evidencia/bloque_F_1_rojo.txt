@@ -1,0 +1,41 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_______________ test_listar_pendientes_salta_los_ya_analizados ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000017A6D9AED10>
+
+    def test_listar_pendientes_salta_los_ya_analizados(monkeypatch: pytest.MonkeyPatch) -> None:
+        from src.gmail_integration import gmail_poller
+    
+        analizados = {f"v{i}" for i in range(6)}
+        monkeypatch.setattr(gmail_poller, "_ya_analizado", lambda m: m in analizados)
+        ids = [f"v{i}" for i in range(6)] + ["n1", "n2", "n3"]
+>       assert gmail_poller.listar_pendientes(_servicio(ids), limite=2) == ["n1", "n2"]
+E       AttributeError: module 'src.gmail_integration.gmail_poller' has no attribute 'listar_pendientes'
+
+tests\unit\test_fix_f_ventana_poller.py:24: AttributeError
+_________ test_listar_pendientes_pide_una_ventana_mayor_que_el_limite _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000017A6F120D90>
+
+    def test_listar_pendientes_pide_una_ventana_mayor_que_el_limite(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        from src.gmail_integration import gmail_poller
+    
+        monkeypatch.setattr(gmail_poller, "_ya_analizado", lambda m: False)
+        svc = _servicio(["a"])
+>       gmail_poller.listar_pendientes(svc, limite=5)
+E       AttributeError: module 'src.gmail_integration.gmail_poller' has no attribute 'listar_pendientes'
+
+tests\unit\test_fix_f_ventana_poller.py:34: AttributeError
+============================== warnings summary ===============================
+tests/unit/test_fix_f_ventana_poller.py::test_listar_pendientes_salta_los_ya_analizados
+  C:\Users\Liceth Usma\AppData\Local\Programs\Python\Python311\Lib\site-packages\google\api_core\_python_version_support.py:254: FutureWarning: You are using a Python version (3.11.9) which Google will stop supporting in new releases of google.api_core once it reaches its end of life (2027-10-24). Please upgrade to the latest Python version, or at least Python 3.12, to continue receiving updates for google.api_core past that date.
+    warnings.warn(message, FutureWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/unit/test_fix_f_ventana_poller.py::test_listar_pendientes_salta_los_ya_analizados
+FAILED tests/unit/test_fix_f_ventana_poller.py::test_listar_pendientes_pide_una_ventana_mayor_que_el_limite
+2 failed, 1 warning in 2.03s

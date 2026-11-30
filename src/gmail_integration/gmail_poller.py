@@ -109,6 +109,13 @@ def _ya_analizado(msg_id: str) -> bool:
         return False
 
 
+def listar_pendientes(service: Any, limite: int = 5, ventana: int = 50) -> list[str]:
+    """No leídos aún sin analizar. Se mira una ventana amplia: los ya analizados
+    (p. ej. en dry-run siguen sin leer) no deben ocupar las plazas del ciclo."""
+    ids = list_unread_messages(service, max_results=ventana)
+    return [m for m in ids if not _ya_analizado(m)][:limite]
+
+
 def process_message(service: Any, msg_id: str) -> None:
     if _ya_analizado(msg_id):
         logger.info("Correo %s ya analizado: se omite", msg_id)
@@ -224,7 +231,7 @@ def poll_loop():
     ya_analizados: set[str] = set()
     while True:
         try:
-            msg_ids = [m for m in list_unread_messages(service, max_results=5) if m not in ya_analizados]
+            msg_ids = [m for m in listar_pendientes(service) if m not in ya_analizados]
             if msg_ids:
                 logger.info("Encontrados %s correos nuevos", len(msg_ids))
                 for msg_id in msg_ids:

@@ -44,15 +44,6 @@ class GeminiAdapter:
 
     def invocar(self, prompt: str, *, herramientas: list[object] | None = None) -> str:
         """Invoca el modelo con el prompt y retorna la respuesta cruda."""
-        llm = self._construir_llm()
+        from src.level2_agent.agente.invocacion import invocar_con_herramientas
 
-        if herramientas:
-            llm_con_herramientas = llm.bind_tools(herramientas)
-            respuesta = llm_con_herramientas.invoke(prompt)
-        else:
-            respuesta = llm.invoke(prompt)
-
-        # Extraer texto de la respuesta
-        if hasattr(respuesta, "content"):
-            return str(respuesta.content)
-        return str(respuesta)
+        return invocar_con_herramientas(self._construir_llm(), prompt, herramientas)

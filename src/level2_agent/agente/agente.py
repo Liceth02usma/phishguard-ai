@@ -10,6 +10,7 @@ consultar_agente(entrada) -> ResultadoAgente:
 
 from __future__ import annotations
 
+import logging
 from datetime import date
 from typing import Any
 
@@ -24,6 +25,8 @@ from src.level2_agent.agente.modelos import (
 from src.level2_agent.agente.prompt import construir_prompt
 from src.level2_agent.agente.validador import validar_salida
 from src.level2_agent.tools import create_retriever
+
+logger = logging.getLogger(__name__)
 
 
 def _construir_herramientas() -> list[Any]:
@@ -110,7 +113,10 @@ def consultar_agente(
         try:
             raw = llm.invocar(prompt, herramientas=herramientas)
             salida_valida = validar_salida(raw)
-        except Exception:
+            if salida_valida is None:
+                logger.warning("Salida del agente no valida el esquema: %r", raw[:300])
+        except Exception as e:
+            logger.warning("Llamada al agente falló: %s", e)
             salida_valida = None
 
         if salida_valida is not None:

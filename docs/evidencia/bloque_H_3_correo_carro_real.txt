@@ -1,0 +1,5 @@
+VEREDICTO: malicioso | severidad: Alto | score: 62 
+VEREDICTO: malicioso | severidad: Alto | score: 62 
+VEREDICTO: malicioso | severidad: Alto | score: 62 
+VEREDICTO: malicioso | severidad: Alto | score: 62 
+VEREDICTO: malicioso | severidad: Alto | score: 62 

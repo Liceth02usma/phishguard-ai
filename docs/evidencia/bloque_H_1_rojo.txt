@@ -1,0 +1,411 @@
+FF..                                                                     [100%]
+================================== FAILURES ===================================
+___ test_ejecuta_la_herramienta_y_devuelve_la_respuesta_final[GroqAdapter] ____
+
+adaptador = <class 'src.level2_agent.agente.groq_adapter.GroqAdapter'>
+
+    @pytest.mark.parametrize("adaptador", [GroqAdapter, GeminiAdapter])
+    def test_ejecuta_la_herramienta_y_devuelve_la_respuesta_final(adaptador: type) -> None:
+        a = adaptador(modelo="x")
+        falso = _LLMFalso()
+        a._llm = falso
+>       assert a.invocar("prompt", herramientas=[_busqueda]) == JSON_FINAL
+E       assert '' == '{"es_phishing": true}'
+E         
+E         - {"es_phishing": true}
+
+tests\unit\test_fix_h_agente_herramientas.py:47: AssertionError
+__ test_ejecuta_la_herramienta_y_devuelve_la_respuesta_final[GeminiAdapter] ___
+
+adaptador = <class 'src.level2_agent.agente.gemini_adapter.GeminiAdapter'>
+
+    @pytest.mark.parametrize("adaptador", [GroqAdapter, GeminiAdapter])
+    def test_ejecuta_la_herramienta_y_devuelve_la_respuesta_final(adaptador: type) -> None:
+        a = adaptador(modelo="x")
+        falso = _LLMFalso()
+        a._llm = falso
+>       assert a.invocar("prompt", herramientas=[_busqueda]) == JSON_FINAL
+E       assert '' == '{"es_phishing": true}'
+E         
+E         - {"es_phishing": true}
+
+tests\unit\test_fix_h_agente_herramientas.py:47: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/test_fix_h_agente_herramientas.py::test_ejecuta_la_herramienta_y_devuelve_la_respuesta_final[GroqAdapter]
+FAILED tests/unit/test_fix_h_agente_herramientas.py::test_ejecuta_la_herramienta_y_devuelve_la_respuesta_final[GeminiAdapter]
+2 failed, 2 passed in 4.37s
+....FFF                                                                  [100%]
+================================== FAILURES ===================================
+__________________ test_un_fallo_del_modelo_queda_registrado __________________
+
+self = <test_fix_h_agente_herramientas._ModeloQueFalla object at 0x000001CB62779C90>
+prompt = 'Eres un analista de ciberseguridad de un SOC, especialista en forense de phishing.\n\nPartes de un pipeline automatiz...M=desconocido, DMARC=desconocido\n\n<correo>\n\n</correo>\n\nAnaliza este correo y emite tu veredicto en formato JSON.'
+
+    def invocar(self, prompt: str, *, herramientas: list[object] | None = None) -> str:
+>       raise RuntimeError("429 cuota agotada")
+E       RuntimeError: 429 cuota agotada
+
+tests\unit\test_fix_h_agente_herramientas.py:63: RuntimeError
+
+During handling of the above exception, another exception occurred:
+
+caplog = <_pytest.logging.LogCaptureFixture object at 0x000001CB6277BC10>
+
+    def test_un_fallo_del_modelo_queda_registrado(caplog: pytest.LogCaptureFixture) -> None:
+        import logging
+    
+        from dobles_agente import ContadorDoble, entrada_agente_ejemplo
+        from src.level2_agent.agente.agente import consultar_agente
+    
+        with caplog.at_level(logging.WARNING):
+>           r = consultar_agente(
+                entrada_agente_ejemplo(score=50), modelo=_ModeloQueFalla(),  # type: ignore[arg-type]
+                contador=ContadorDoble(),  # type: ignore[arg-type]
+            )
+
+tests\unit\test_fix_h_agente_herramientas.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+entrada = EntradaAgente(email_data=EmailData(headers='', subject='', recipient='', textBody='', message_id='', cabeceras=[], tex...adosAutenticacion(spf='desconocido', dkim='desconocido', dmarc='desconocido'), resultado_adjuntos=[], resultados_vt=[])
+
+    def consultar_agente(
+        entrada: EntradaAgente,
+        *,
+        modelo: ModeloLLM | None = None,
+        contador: ContadorLLM | None = None,
+        ahora: date | None = None,
+    ) -> ResultadoAgente:
+        """Agente de IA sin estado (M07).
+    
+        1. Verifica tope diario; si superado, retorna revision_manual.
+        2. Construye prompt con evidencia y delimitadores.
+        3. Invoca modelo con busqueda_vectorial.
+        4. Valida salida; si falla, 1 reintento.
+        5. Retorna ResultadoAgente.
+        """
+        # Paso 1: verificar tope diario (FR-007, AC-AGT-05)
+        if contador is None:
+            contador = ContadorLLM(ahora=ahora)
+    
+        if not contador.disponible():
+            return ResultadoAgente(
+                salida=None,
+                confirmacion_agente=None,
+                reintentos=0,
+                llamadas_modelo=0,
+                razon="tope_superado",
+            )
+    
+        # Paso 2: construir prompt
+        prompt = construir_prompt(entrada)
+    
+        # Paso 3: obtener modelo y herramientas
+        llm = _obtener_modelo(modelo)
+        herramientas = _construir_herramientas()
+    
+        # Paso 4: invocar modelo con reintento (FR-004, AC-AGT-03)
+        llamadas = 0
+        salida_valida: SalidaAgente | None = None
+    
+        for _intento in range(MAX_REINTENTOS + 1):
+            llamadas += 1
+            contador.incrementar()
+    
+            try:
+                raw = llm.invocar(prompt, herramientas=herramientas)
+                salida_valida = validar_salida(raw)
+                if salida_valida is None:
+                    logger.warning("Salida del agente no valida el esquema: %r", raw[:300])
+            except Exception as e:
+>               logger.warning("Llamada al agente falló: %s", e)
+E               NameError: name 'logger' is not defined
+
+src\level2_agent\agente\agente.py:116: NameError
+__________________ test_salida_invalidada_reintenta_una_vez ___________________
+
+entrada = EntradaAgente(email_data=EmailData(headers='', subject='', recipient='', textBody='', message_id='', cabeceras=[], tex...adosAutenticacion(spf='desconocido', dkim='desconocido', dmarc='desconocido'), resultado_adjuntos=[], resultados_vt=[])
+
+    def consultar_agente(
+        entrada: EntradaAgente,
+        *,
+        modelo: ModeloLLM | None = None,
+        contador: ContadorLLM | None = None,
+        ahora: date | None = None,
+    ) -> ResultadoAgente:
+        """Agente de IA sin estado (M07).
+    
+        1. Verifica tope diario; si superado, retorna revision_manual.
+        2. Construye prompt con evidencia y delimitadores.
+        3. Invoca modelo con busqueda_vectorial.
+        4. Valida salida; si falla, 1 reintento.
+        5. Retorna ResultadoAgente.
+        """
+        # Paso 1: verificar tope diario (FR-007, AC-AGT-05)
+        if contador is None:
+            contador = ContadorLLM(ahora=ahora)
+    
+        if not contador.disponible():
+            return ResultadoAgente(
+                salida=None,
+                confirmacion_agente=None,
+                reintentos=0,
+                llamadas_modelo=0,
+                razon="tope_superado",
+            )
+    
+        # Paso 2: construir prompt
+        prompt = construir_prompt(entrada)
+    
+        # Paso 3: obtener modelo y herramientas
+        llm = _obtener_modelo(modelo)
+        herramientas = _construir_herramientas()
+    
+        # Paso 4: invocar modelo con reintento (FR-004, AC-AGT-03)
+        llamadas = 0
+        salida_valida: SalidaAgente | None = None
+    
+        for _intento in range(MAX_REINTENTOS + 1):
+            llamadas += 1
+            contador.incrementar()
+    
+            try:
+                raw = llm.invocar(prompt, herramientas=herramientas)
+                salida_valida = validar_salida(raw)
+                if salida_valida is None:
+>                   logger.warning("Salida del agente no valida el esquema: %r", raw[:300])
+E                   NameError: name 'logger' is not defined
+
+src\level2_agent\agente\agente.py:114: NameError
+
+During handling of the above exception, another exception occurred:
+
+    def test_salida_invalidada_reintenta_una_vez() -> None:
+        """Salida invalidada â†’ 1 reintento â†’ validacion_fallida."""
+        modelo = ModeloDobleInvalido()
+        entrada = entrada_agente_ejemplo(score=50)
+        from src.level2_agent.agente.agente import consultar_agente
+    
+        # Contador aislado (auditorÃ­a): sin Ã©l, el tope diario real de MongoDB
+        # (llm_contador) condicionaba el resultado de esta prueba.
+>       resultado = consultar_agente(
+            entrada, modelo=modelo, contador=ContadorDoble()  # type: ignore[arg-type]
+        )
+
+tests\unit\test_ac_agt_03_esquema.py:25: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+entrada = EntradaAgente(email_data=EmailData(headers='', subject='', recipient='', textBody='', message_id='', cabeceras=[], tex...adosAutenticacion(spf='desconocido', dkim='desconocido', dmarc='desconocido'), resultado_adjuntos=[], resultados_vt=[])
+
+    def consultar_agente(
+        entrada: EntradaAgente,
+        *,
+        modelo: ModeloLLM | None = None,
+        contador: ContadorLLM | None = None,
+        ahora: date | None = None,
+    ) -> ResultadoAgente:
+        """Agente de IA sin estado (M07).
+    
+        1. Verifica tope diario; si superado, retorna revision_manual.
+        2. Construye prompt con evidencia y delimitadores.
+        3. Invoca modelo con busqueda_vectorial.
+        4. Valida salida; si falla, 1 reintento.
+        5. Retorna ResultadoAgente.
+        """
+        # Paso 1: verificar tope diario (FR-007, AC-AGT-05)
+        if contador is None:
+            contador = ContadorLLM(ahora=ahora)
+    
+        if not contador.disponible():
+            return ResultadoAgente(
+                salida=None,
+                confirmacion_agente=None,
+                reintentos=0,
+                llamadas_modelo=0,
+                razon="tope_superado",
+            )
+    
+        # Paso 2: construir prompt
+        prompt = construir_prompt(entrada)
+    
+        # Paso 3: obtener modelo y herramientas
+        llm = _obtener_modelo(modelo)
+        herramientas = _construir_herramientas()
+    
+        # Paso 4: invocar modelo con reintento (FR-004, AC-AGT-03)
+        llamadas = 0
+        salida_valida: SalidaAgente | None = None
+    
+        for _intento in range(MAX_REINTENTOS + 1):
+            llamadas += 1
+            contador.incrementar()
+    
+            try:
+                raw = llm.invocar(prompt, herramientas=herramientas)
+                salida_valida = validar_salida(raw)
+                if salida_valida is None:
+                    logger.warning("Salida del agente no valida el esquema: %r", raw[:300])
+            except Exception as e:
+>               logger.warning("Llamada al agente falló: %s", e)
+E               NameError: name 'logger' is not defined
+
+src\level2_agent\agente\agente.py:116: NameError
+_____________________ test_salida_invalidada_reintentos_2 _____________________
+
+entrada = EntradaAgente(email_data=EmailData(headers='', subject='', recipient='', textBody='', message_id='', cabeceras=[], tex...adosAutenticacion(spf='desconocido', dkim='desconocido', dmarc='desconocido'), resultado_adjuntos=[], resultados_vt=[])
+
+    def consultar_agente(
+        entrada: EntradaAgente,
+        *,
+        modelo: ModeloLLM | None = None,
+        contador: ContadorLLM | None = None,
+        ahora: date | None = None,
+    ) -> ResultadoAgente:
+        """Agente de IA sin estado (M07).
+    
+        1. Verifica tope diario; si superado, retorna revision_manual.
+        2. Construye prompt con evidencia y delimitadores.
+        3. Invoca modelo con busqueda_vectorial.
+        4. Valida salida; si falla, 1 reintento.
+        5. Retorna ResultadoAgente.
+        """
+        # Paso 1: verificar tope diario (FR-007, AC-AGT-05)
+        if contador is None:
+            contador = ContadorLLM(ahora=ahora)
+    
+        if not contador.disponible():
+            return ResultadoAgente(
+                salida=None,
+                confirmacion_agente=None,
+                reintentos=0,
+                llamadas_modelo=0,
+                razon="tope_superado",
+            )
+    
+        # Paso 2: construir prompt
+        prompt = construir_prompt(entrada)
+    
+        # Paso 3: obtener modelo y herramientas
+        llm = _obtener_modelo(modelo)
+        herramientas = _construir_herramientas()
+    
+        # Paso 4: invocar modelo con reintento (FR-004, AC-AGT-03)
+        llamadas = 0
+        salida_valida: SalidaAgente | None = None
+    
+        for _intento in range(MAX_REINTENTOS + 1):
+            llamadas += 1
+            contador.incrementar()
+    
+            try:
+                raw = llm.invocar(prompt, herramientas=herramientas)
+                salida_valida = validar_salida(raw)
+                if salida_valida is None:
+>                   logger.warning("Salida del agente no valida el esquema: %r", raw[:300])
+E                   NameError: name 'logger' is not defined
+
+src\level2_agent\agente\agente.py:114: NameError
+
+During handling of the above exception, another exception occurred:
+
+    def test_salida_invalidada_reintentos_2() -> None:
+        """ResultadoAgente.reintentos == 2 tras fallar primer intento y reintento."""
+        modelo = ModeloDobleInvalido()
+        entrada = entrada_agente_ejemplo(score=50)
+        from src.level2_agent.agente.agente import consultar_agente
+    
+>       resultado = consultar_agente(
+            entrada, modelo=modelo, contador=ContadorDoble()  # type: ignore[arg-type]
+        )
+
+tests\unit\test_ac_agt_03_esquema.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+entrada = EntradaAgente(email_data=EmailData(headers='', subject='', recipient='', textBody='', message_id='', cabeceras=[], tex...adosAutenticacion(spf='desconocido', dkim='desconocido', dmarc='desconocido'), resultado_adjuntos=[], resultados_vt=[])
+
+    def consultar_agente(
+        entrada: EntradaAgente,
+        *,
+        modelo: ModeloLLM | None = None,
+        contador: ContadorLLM | None = None,
+        ahora: date | None = None,
+    ) -> ResultadoAgente:
+        """Agente de IA sin estado (M07).
+    
+        1. Verifica tope diario; si superado, retorna revision_manual.
+        2. Construye prompt con evidencia y delimitadores.
+        3. Invoca modelo con busqueda_vectorial.
+        4. Valida salida; si falla, 1 reintento.
+        5. Retorna ResultadoAgente.
+        """
+        # Paso 1: verificar tope diario (FR-007, AC-AGT-05)
+        if contador is None:
+            contador = ContadorLLM(ahora=ahora)
+    
+        if not contador.disponible():
+            return ResultadoAgente(
+                salida=None,
+                confirmacion_agente=None,
+                reintentos=0,
+                llamadas_modelo=0,
+                razon="tope_superado",
+            )
+    
+        # Paso 2: construir prompt
+        prompt = construir_prompt(entrada)
+    
+        # Paso 3: obtener modelo y herramientas
+        llm = _obtener_modelo(modelo)
+        herramientas = _construir_herramientas()
+    
+        # Paso 4: invocar modelo con reintento (FR-004, AC-AGT-03)
+        llamadas = 0
+        salida_valida: SalidaAgente | None = None
+    
+        for _intento in range(MAX_REINTENTOS + 1):
+            llamadas += 1
+            contador.incrementar()
+    
+            try:
+                raw = llm.invocar(prompt, herramientas=herramientas)
+                salida_valida = validar_salida(raw)
+                if salida_valida is None:
+                    logger.warning("Salida del agente no valida el esquema: %r", raw[:300])
+            except Exception as e:
+>               logger.warning("Llamada al agente falló: %s", e)
+E               NameError: name 'logger' is not defined
+
+src\level2_agent\agente\agente.py:116: NameError
+=========================== short test summary info ===========================
+FAILED tests/unit/test_fix_h_agente_herramientas.py::test_un_fallo_del_modelo_queda_registrado
+FAILED tests/unit/test_ac_agt_03_esquema.py::test_salida_invalidada_reintenta_una_vez
+FAILED tests/unit/test_ac_agt_03_esquema.py::test_salida_invalidada_reintentos_2
+3 failed, 4 passed in 4.13s
+.....F.                                                                  [100%]
+================================== FAILURES ===================================
+____________ test_herramienta_inventada_reintenta_sin_herramientas ____________
+
+    def test_herramienta_inventada_reintenta_sin_herramientas() -> None:
+        from src.level2_agent.agente.invocacion import invocar_con_herramientas
+    
+        llm = _LLMInventaHerramienta(
+            "Error code: 400 - Tool call validation failed: attempted to call tool 'JSON'"
+        )
+>       assert invocar_con_herramientas(llm, "p", [_busqueda]) == JSON_FINAL
+
+tests\unit\test_fix_h_agente_herramientas.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\level2_agent\agente\invocacion.py:27: in invocar_con_herramientas
+    respuesta = con_herramientas.invoke(mensajes)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <test_fix_h_agente_herramientas._Atado object at 0x00000282882A20D0>
+_entrada = [HumanMessage(content='p', additional_kwargs={}, response_metadata={})]
+
+    def invoke(self, _entrada: Any) -> AIMessage:
+>       raise RuntimeError(self.padre.error)
+E       RuntimeError: Error code: 400 - Tool call validation failed: attempted to call tool 'JSON'
+
+tests\unit\test_fix_h_agente_herramientas.py:101: RuntimeError
+=========================== short test summary info ===========================
+FAILED tests/unit/test_fix_h_agente_herramientas.py::test_herramienta_inventada_reintenta_sin_herramientas
+1 failed, 6 passed in 3.46s

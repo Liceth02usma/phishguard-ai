@@ -2,6 +2,12 @@ import logging
 import re
 from typing import Dict, Any, List, Optional, Tuple
 
+from src.level3_logic.reenvio import (
+    desenvolver_reenvio,
+    es_dominio_confiable,
+    es_host_acortador,
+)
+
 logger = logging.getLogger(__name__)
 
 # PESOS_AG eliminado (spec 007): los coeficientes ahora provienen del
@@ -53,6 +59,10 @@ PROVEEDORES_CONFIANZA_POR_DEFECTO: tuple[str, ...] = (
     "bbva.com", "santander.com", "banco.com",
     "sendgrid.net", "mailchimp.com", "amazonses.com",
     "office365.us", "outlook.com",
+    "github.com", "githubusercontent.com", "gitlab.com", "bitbucket.org",
+    "atlassian.com", "linkedin.com", "slack.com", "zoom.us",
+    "notion.so", "dropbox.com", "cloudflare.com", "render.com",
+    "ucaldas.edu.co",
 )
 
 
@@ -234,6 +244,10 @@ def evaluate(email_data: Dict[str, Any], config: Optional[ConfigGenetico] = None
             "version_modelo": config.modelo.version,
         }
 
+    reenvio = desenvolver_reenvio(subject, text_body, html_body)
+    if reenvio.es_reenviado and reenvio.asunto_original:
+        subject = reenvio.asunto_original
+
     subject_lower = subject.lower()
     recipient_lower = recipient.lower()
     full_body = text_body + " " + html_body
@@ -256,19 +270,25 @@ def evaluate(email_data: Dict[str, Any], config: Optional[ConfigGenetico] = None
     if "@" in sender_email:
         sender_dominio = sender_email.split("@")[-1].strip()
 
+    # Si el correo fue reenviado para análisis, evaluar el remitente original
+    if reenvio.es_reenviado and reenvio.remitente_dominio:
+        sender_display = reenvio.remitente_display
+        sender_email = reenvio.remitente_email
+        sender_dominio = reenvio.remitente_dominio
+
     receiver_dominio = ""
     if "@" in recipient_lower:
         receiver_dominio = recipient_lower.split("@")[-1].split(">")[0].strip()
 
     urls_en_cuerpo = _extraer_urls(full_body)
     dominios_url = [_dominio_de_url(u) for u in urls_en_cuerpo]
+    dominios_conocidos = set(config.dominios_propios) | set(config.proveedores_confianza)
 
     genes = [0] * len(MAPEO_INDICES)
 
     if sender_dominio and receiver_dominio:
         # FR-005: no activar si el dominio del remitente está en listas de confianza
-        dominios_conocidos = set(config.dominios_propios) | set(config.proveedores_confianza)
-        if sender_dominio not in dominios_conocidos:
+        if not es_dominio_confiable(sender_dominio, dominios_conocidos):
             genes[0] = int(sender_dominio != receiver_dominio)
 
     if sender_display and sender_dominio:
@@ -326,7 +346,10 @@ def evaluate(email_data: Dict[str, Any], config: Optional[ConfigGenetico] = None
         ["fear", "perder", "riesgo", "warning", "lose"], full_body_lower))
 
     tiene_telefono = 0
+    prefijos_ignorar = ("http://", "https://", "www.", "href=", "src=", "style=", "id=", "cid:")
     for token in full_body_lower.split():
+        if token.startswith(prefijos_ignorar) or "://" in token or "=" in token:
+            continue
         solo_digitos = "".join(c for c in token if c.isdigit())
         if len(solo_digitos) >= 8:
             tiene_telefono = 1
@@ -354,9 +377,9 @@ def evaluate(email_data: Dict[str, Any], config: Optional[ConfigGenetico] = None
     url_acortada = url_con_ip = url_palabras_clave = 0
     for u in urls_en_cuerpo:
         u_l = u.lower()
-        if any(sh in u_l for sh in SHORTENERS):
-            url_acortada = 1
         host = _dominio_de_url(u_l)
+        if es_host_acortador(host, SHORTENERS):
+            url_acortada = 1
         if _es_ip_valida(host):
             url_con_ip = 1
         if any(kw in u_l for kw in URL_KEYWORDS):
@@ -367,15 +390,33 @@ def evaluate(email_data: Dict[str, Any], config: Optional[ConfigGenetico] = None
 
     if sender_dominio and dominios_url:
         # FR-005: no activar mismatch si el dominio URL está en listas de confianza
-        dominios_conocidos = set(config.dominios_propios) | set(config.proveedores_confianza)
         for d in dominios_url:
-            if d and d not in dominios_conocidos and sender_dominio not in d and d not in sender_dominio:
+            if (
+                d
+                and not es_dominio_confiable(d, dominios_conocidos)
+                and sender_dominio not in d
+                and d not in sender_dominio
+            ):
                 genes[28] = 1
                 break
 
+    remitente_confiable = bool(
+        sender_dominio and es_dominio_confiable(sender_dominio, dominios_conocidos)
+    )
+    todas_urls_confiables = bool(dominios_url) and all(
+        d
+        and (
+            es_dominio_confiable(d, dominios_conocidos)
+            or sender_dominio in d
+            or d in sender_dominio
+        )
+        for d in dominios_url
+    )
+    enlaces_coherentes_confianza = remitente_confiable and todas_urls_confiables
+
     genes[29] = int("http://" in full_body_lower)
-    genes[30] = url_palabras_clave
-    genes[31] = int(len(urls_en_cuerpo) > 3)
+    genes[30] = 0 if enlaces_coherentes_confianza else url_palabras_clave
+    genes[31] = 0 if enlaces_coherentes_confianza else int(len(urls_en_cuerpo) > 3)
 
     texto_es = subject_lower + " " + full_body_lower
     genes[32] = int(_contiene_alguna(PALABRAS_PREMIO_ES, texto_es))

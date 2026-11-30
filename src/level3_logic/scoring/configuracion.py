@@ -15,6 +15,10 @@ PROVEEDORES_CONFIANZA_POR_DEFECTO: tuple[str, ...] = (
     "bbva.com", "santander.com", "banco.com",
     "sendgrid.net", "mailchimp.com", "amazonses.com",
     "office365.us", "outlook.com",
+    "github.com", "githubusercontent.com", "gitlab.com", "bitbucket.org",
+    "atlassian.com", "linkedin.com", "slack.com", "zoom.us",
+    "notion.so", "dropbox.com", "cloudflare.com", "render.com",
+    "ucaldas.edu.co",
 )
 
 

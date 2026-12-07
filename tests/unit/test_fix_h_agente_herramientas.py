@@ -71,7 +71,7 @@ def test_un_fallo_del_modelo_queda_registrado(caplog: pytest.LogCaptureFixture) 
 
     with caplog.at_level(logging.WARNING):
         r = consultar_agente(
-            entrada_agente_ejemplo(score=50), modelo=_ModeloQueFalla(),  # type: ignore[arg-type]
+            entrada_agente_ejemplo(score=50), modelo=_ModeloQueFalla(),
             contador=ContadorDoble(),  # type: ignore[arg-type]
         )
     assert r.razon == "validacion_fallida"
@@ -85,7 +85,7 @@ class _LLMInventaHerramienta:
         self.error = error
         self.sin_herramientas = 0
 
-    def bind_tools(self, _herramientas: list[object]) -> _LLMInventaHerramienta:
+    def bind_tools(self, _herramientas: list[object]) -> _Atado:
         return _Atado(self)
 
     def invoke(self, _entrada: Any) -> AIMessage:

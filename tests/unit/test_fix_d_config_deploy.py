@@ -1,15 +1,16 @@
-"""Bloque D: la configuración de despliegue habilita acciones reales, Jira y HCTI."""
+"""Bloque D: configuración de despliegue (Jira, HCTI; demo en dry-run desde 2026-12-07)."""
 
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
-import yaml
+import yaml  # type: ignore[import-untyped]  # PyYAML llega vía langchain, sin stubs
 
 RAIZ = Path(__file__).resolve().parents[2]
 
 
-def _env_render() -> dict[str, dict]:
+def _env_render() -> dict[str, dict[str, Any]]:
     datos = yaml.safe_load((RAIZ / "render.yaml").read_text(encoding="utf-8"))
     return {v["key"]: v for v in datos["services"][0]["envVars"]}
 
@@ -26,8 +27,13 @@ def test_render_declara_proyecto_y_tipo_de_jira() -> None:
     assert "JIRA_PROYECTO" in env and "JIRA_TIPO_TICKET" in env
 
 
-def test_render_activa_las_acciones_reales() -> None:
-    assert _env_render()["ACCIONES_DRY_RUN"]["value"] == "false"
+def test_render_despliega_la_demo_en_dry_run() -> None:
+    """Decisión 2026-12-07: la demo analiza sin tocar Gmail ni Jira."""
+    assert _env_render()["ACCIONES_DRY_RUN"]["value"] == "true"
+
+
+def test_render_confia_en_la_autenticacion_de_gmail() -> None:
+    assert _env_render()["AUTHSERV_ID"]["value"] == "mx.google.com"
 
 
 def test_dockerfile_no_fija_el_dry_run() -> None:

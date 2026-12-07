@@ -11,7 +11,7 @@ import pytest
 from src.level3_logic.modelo import cargar_modelo, invalidate_cache
 
 PROYECTO = Path(__file__).resolve().parent.parent.parent
-RUTA_JSON = PROYECTO / "data" / "modelo" / "clasificador_v1.json"
+RUTA_JSON = PROYECTO / "data" / "modelo" / "clasificador_v2.json"
 
 
 @pytest.fixture(autouse=True)
@@ -23,9 +23,9 @@ def _limpiar_cache() -> None:  # type: ignore[misc]
 
 @pytest.mark.ac("AC-SCO-03")
 def test_version_modelo_desde_json() -> None:
-    """version_modelo == 'clasificador_v1' derivado del JSON."""
+    """version_modelo == 'clasificador_v2' derivado del JSON."""
     modelo = cargar_modelo(RUTA_JSON)
-    assert modelo.version == "clasificador_v1"
+    assert modelo.version == "clasificador_v2"
 
 
 @pytest.mark.ac("AC-SCO-03")

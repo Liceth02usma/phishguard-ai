@@ -153,7 +153,7 @@ def _compuerta_cobertura() -> ResultadoCompuerta:
             "--cov=src/api",
             "--cov=src/level3_logic/scoring",
             "--cov=src/level3_logic/modelo",
-            "--cov=src/level3_logic/genetic_logic",
+            "--cov=src/level3_logic/reenvio",
             "--cov-branch",
             f"--cov-fail-under={umbral_efectivo}",
             "-q",

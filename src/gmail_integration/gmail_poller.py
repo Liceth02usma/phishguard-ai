@@ -66,7 +66,7 @@ def _extraer_remitente(email_data: object) -> str:
 
 def _detalle_gmail(report: Any, email_data: object) -> dict[str, object]:
     """Detalle del análisis para el historial del front (texto enmascarado, PII)."""
-    from src.api.indicadores import DESCRIPCIONES_INDICADORES
+    from src.api.indicadores import describir_indicador
     from src.level2_agent.normalizacion import enmascarar_texto
 
     urls = list(getattr(email_data, "urls", []) or [])
@@ -77,7 +77,7 @@ def _detalle_gmail(report: Any, email_data: object) -> dict[str, object]:
         "indicadores": [
             {
                 "codigo": ind,
-                "descripcion": DESCRIPCIONES_INDICADORES.get(ind, ind),
+                "descripcion": describir_indicador(ind),
                 "peso": 1.0,
             }
             for ind in (report.indicadores_phishing or [])
@@ -89,7 +89,7 @@ def _detalle_gmail(report: Any, email_data: object) -> dict[str, object]:
         "score_genetico": (
             round(report.score_clasificador) if report.score_clasificador is not None else None
         ),
-        "version_modelo": report.version_modelo or "clasificador_v1",
+        "version_modelo": report.version_modelo or "clasificador_v2",
     }
 
 

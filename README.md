@@ -1,6 +1,6 @@
 # PhishGuard-AI
 
-Sistema automatizado de detección de phishing con pipeline de tres niveles: algoritmo genético, agente ReAct con IA, e integración directa con Gmail para monitoreo en tiempo real.
+Sistema automatizado de detección de phishing con pipeline de tres niveles: clasificador de texto (TF-IDF + regresión logística) con banderas técnicas, agente con IA, e integración directa con Gmail para monitoreo en tiempo real.
 
 ## Arquitectura
 
@@ -23,9 +23,9 @@ Sistema automatizado de detección de phishing con pipeline de tres niveles: alg
                          │ EmailData
                          ▼
               ┌────────────────────────────────┐
-              │      NIVEL 3: GENÉTICO         │
-              │  src/level3_logic/genetic_logic │
-              │  32 genes con pesos ajustables  │
+              │   NIVEL 3: CLASIFICADOR TEXTO  │
+              │  src/level3_logic/modelo.py    │
+              │  TF-IDF + regresión + banderas │
               │  Score < 30 → BENIGNO directo   │
               │  Score > 75 → MALICIOSO directo  │
               │  30 ≤ Score ≤ 75 → pasa a Nivel 2│
@@ -129,8 +129,8 @@ VT_API_KEY=tu_api_key_vt
 ```
 
 Evalúa 3 escenarios predefinidos:
-- **benign**: Correo legítimo → score genético bajo (< 30) → ruta benigna
-- **malicious**: Correo phishing → score genético alto (> 75) → ruta maliciosa
+- **benign**: Correo legítimo → score bajo (< 30) → ruta benigna
+- **malicious**: Correo phishing → score alto (> 75) → ruta maliciosa
 - **ai_agent**: Correo dudoso → score medio (30-75) → ruta agente ReAct
 
 ## Estructura del proyecto
@@ -143,7 +143,7 @@ phishguard-ai/
 ├── requirements.txt
 ├── src/
 │   ├── level2_agent/           # Pipeline de análisis principal
-│   │   ├── agent.py            # Orquestador ReAct + genético
+│   │   ├── agent.py            # Orquestador: score + agente
 │   │   ├── models.py           # EmailData (ampliado), PhishingReport
 │   │   ├── prompts.py          # System prompts NIST/OWASP
 │   │   ├── normalizacion/      # Pipeline de normalización (spec 002)
@@ -197,9 +197,9 @@ phishguard-ai/
 │   │       ├── __init__.py     # Retriever RAG vectorial
 │   │       ├── ip_reputation.py # Consulta VirusTotal
 │   │       └── jira_integration.py # Creación de tickets Jira
-│   ├── level3_logic/           # Scoring con clasificador lineal
-│   │   ├── genetic_logic.py    # 32 genes de detección (FR-004/005)
-│   │   ├── modelo.py           # Carga/validación del modelo entrenado
+│   ├── level3_logic/           # Scoring con clasificador de texto
+│   │   ├── modelo.py           # TF-IDF + regresión logística en Python puro
+│   │   ├── reenvio.py          # Asunto original de correos reenviados
 │   │   └── scoring/            # Fachada: clasificador + banderas
 │   │       ├── __init__.py
 │   │       ├── motor.py        # calcular_score_final
@@ -222,16 +222,26 @@ phishguard-ai/
 
 ## Pipeline de detección
 
-### Nivel 3 — Algoritmo Genético (`genetic_logic.py`)
+### Nivel 3 — Clasificador de texto (`modelo.py`)
 
-Evalúa 32 características (genes) con pesos predefinidos:
-- **Pesos positivos** (mayor riesgo): dominio externo, URL con IP, asunto de verificación, cuerpo corto
-- **Pesos negativos** (mayor seguridad): apelación al miedo, fecha límite, URL acortada
+Lee asunto + cuerpo + URLs del correo y calcula la probabilidad de phishing con un
+modelo TF-IDF (unigramas y bigramas, sin palabras vacías del español) + regresión
+logística. El modelo se entrena offline con scikit-learn y se exporta a
+`data/modelo/clasificador_v2.json`; en producción la predicción es Python puro:
 
-El score se calcula con una función sigmoide sobre la suma lineal ponderada:
 ```
-score = 1 / (1 + e^(-suma_genes)) × 100
+score_clasificador = 100 × σ(Σ coefᵢ · tfidfᵢ + intercepto)
+score_final        = min(tope, score_clasificador + min(60, puntos_banderas))
+tope               = 100 con alguna bandera de severidad alta; 75 sin ella (el texto solo nunca llega a la ruta maliciosa)
 ```
+
+Los 5 términos que más empujan hacia phishing se muestran como indicadores.
+Reentrenar: `pip install -r requirements-dev.txt` y
+`python scripts/entrenar_clasificador_tfidf.py` (datos: sintético propio,
+SpaPhish — CC BY 4.0, DOI 10.17632/hz2d6gz7pc.5 — y SpearPhishMX; métricas de
+validación cruzada en `data/evaluacion/informe_clasificador_v2.json`).
+Los CSV limpios de SpaPhish y SpearPhishMX no se versionan: descarga los originales y
+genéralos con `scripts/preparar_spaphish.py` y `scripts/preparar_spearphishmx.py`.
 
 ### Nivel 2 — Agente ReAct (`agent.py`)
 

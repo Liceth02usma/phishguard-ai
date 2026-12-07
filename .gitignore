@@ -16,3 +16,7 @@ htmlcov/
 .ruff_cache/
 *.pyc
 *.egg-info/
+
+# Datasets externos limpios: se regeneran con scripts/preparar_*.py (licencias: ver README)
+data/evaluacion/spaphish_limpio.csv
+data/evaluacion/spearphishmx_limpio.csv

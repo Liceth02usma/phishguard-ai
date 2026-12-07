@@ -158,6 +158,25 @@ def test_par_positivo_negativo(
 
 
 @pytest.mark.ac("AC-HDR-01")
+@pytest.mark.parametrize(
+    ("resultados", "esperada"),
+    [
+        ("spf=softfail dkim=pass", False),  # reenvío: la firma DKIM sobrevive
+        ("spf=softfail dkim=fail", True),
+        ("spf=softfail", True),  # sin DKIM no hay con qué compensar
+        ("spf=fail dkim=pass", True),  # fail duro sigue contando
+    ],
+)
+def test_spf_softfail_compensado_por_dkim(
+    resultados: str, esperada: bool, construir_correo: Any, rdap_nulo: Any
+) -> None:
+    escenario = {"cabeceras": [("From", "a@empresa.com"),
+                               ("Authentication-Results", f"{_AUTH}; {resultados}")]}
+    r = _eval(escenario, construir_correo, rdap_nulo, None)
+    assert ("SPF_FALLA" in {b.codigo for b in r.banderas}) is esperada
+
+
+@pytest.mark.ac("AC-HDR-01")
 def test_correo_canonico_conjunto_exacto_y_puntos(construir_correo: Any, rdap_nulo: Any) -> None:
     config = ConfigBanderas(authserv_id=_AUTH, marcas_protegidas=["paypal.com"])
     correo = construir_correo(

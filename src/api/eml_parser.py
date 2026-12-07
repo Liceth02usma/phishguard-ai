@@ -81,8 +81,8 @@ def parsear_eml(contenido: bytes) -> EmlParseado:
     cabeceras: list[tuple[str, str]] = []
     for nombre, valor in msg.items():
         # Se descartan solo las que viajan como campos propios del modelo;
-        # From y Date se conservan porque genetic_logic las usa para
-        # dominio_externo / envio_madrugada.
+        # From y Date se conservan porque las banderas de cabeceras (spec 003)
+        # las usan (remitente, fecha anómala).
         if nombre.lower() in ("subject", "to", "content-type",
                               "mime-version", "content-transfer-encoding"):
             continue

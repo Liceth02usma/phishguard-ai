@@ -1,7 +1,7 @@
 """Pipeline principal de análisis de phishing (wire-up end-to-end).
 
 Flujo:
-1. Score genético (spec 007) → score_final
+1. Score del clasificador de texto + banderas (spec 007) → score_final
    - Internamente: banderas (003) + URLs (004) + adjuntos (005)
 2. Si score < 30 → ruta benigna (sin agente)
 3. Si score > 75 → ruta maliciosa (sin agente)
@@ -209,14 +209,16 @@ def generate_benign_report(score: float) -> PhishingReport:
         indicadores_phishing=[],
         es_phishing=False,
         nivel_severidad=SEVERIDAD_BAJO,
-        justificacion_veredicto="El mensaje superó exitosamente los controles de filtrado perimetral del Algoritmo Genético. No se observaron patrones de ingeniería social, ni anomalías críticas en las firmas de autenticación técnica analizadas en las cabeceras. Se autoriza su entrega ordinaria al usuario.",
+        justificacion_veredicto="El mensaje superó exitosamente los controles de filtrado perimetral del clasificador de texto. No se observaron patrones de ingeniería social, ni anomalías críticas en las firmas de autenticación técnica analizadas en las cabeceras. Se autoriza su entrega ordinaria al usuario.",
         veredicto="sin_indicadores",
     )
 
 
 def generate_malicious_report(score: float, genes: list) -> PhishingReport:
+    from src.api.indicadores import describir_indicador
+
     formato_evidencia = "\n".join(
-        f"- Indicador activado: {g.get('caracteristica', g)}" for g in genes
+        f"- {describir_indicador(str(g.get('caracteristica', g)))}" for g in genes
     )
     severidad = SEVERIDAD_CRITICO if score >= 90 else SEVERIDAD_ALTO
 
@@ -226,7 +228,7 @@ def generate_malicious_report(score: float, genes: list) -> PhishingReport:
         es_phishing=True,
         indicadores_phishing=[g.get("caracteristica", str(g)) for g in genes],
         nivel_severidad=severidad,
-        justificacion_veredicto=f"Bloqueo automatizado preventivo por el pipeline del SOC.\n\nLa optimización polinomial basada en Algoritmos Genéticos determinó que la concurrencia de los siguientes factores representa un peligro inminente de fraude o fuga de credenciales:\n\n{formato_evidencia}\n\nEl mensaje ha sido desviado de la bandeja del usuario de forma inmediata como medida de mitigación.",
+        justificacion_veredicto=f"Bloqueo automatizado preventivo por el pipeline del SOC.\n\nEl clasificador de texto (TF-IDF + regresión logística) y las banderas técnicas determinaron que la concurrencia de los siguientes factores representa un peligro inminente de fraude o fuga de credenciales:\n\n{formato_evidencia}\n\nEl mensaje ha sido desviado de la bandeja del usuario de forma inmediata como medida de mitigación.",
         veredicto="malicioso",
     )
 
@@ -258,13 +260,16 @@ def _agente_zona_gris(
         score_clasificador=_sc,
         puntos_banderas=_pb,
         version_modelo=version_modelo or "indeterminada",
+        # Un score menor que el clasificador solo es posible por el tope sin evidencia fuerte.
+        tope=min(100, int(score)) if round(_sc) > int(score) else 100,
     )
 
-    # Construir entrada del agente con evidencia disponible
-    entrada_agente = EntradaAgente(
-        email_data=email_data,
-        score_final=score_final_obj,
-    )
+    # Sin esta evidencia el LLM ve la autenticación como "desconocida" y sobrerreacciona.
+    evidencia: dict = {"resultados_vt": resultados_vt or []}
+    if resultado_band is not None:
+        evidencia.update(banderas_cabeceras=resultado_band.banderas,  # type: ignore[attr-defined]
+                         estados_autenticacion=resultado_band.estados_autenticacion)  # type: ignore[attr-defined]
+    entrada_agente = EntradaAgente(email_data=email_data, score_final=score_final_obj, **evidencia)
 
     try:
         resultado_agente = consultar_agente(entrada_agente)
@@ -351,7 +356,9 @@ def _veredicto_a_report(
                 justificacion_veredicto=salida_ia.justificacion_veredicto,
                 veredicto="sospechoso",
             )
-        ev = "\n".join(f"- Indicador activado: {i}" for i in inds) or "- Riesgo moderado detectado."
+        from src.api.indicadores import describir_indicador
+
+        ev = "\n".join(f"- {describir_indicador(i)}" for i in inds) or "- Riesgo moderado detectado."
         return PhishingReport(
             resumen="Se detectaron señales de riesgo moderado que requieren verificación antes de interactuar.",
             analisis_tecnico=f"Score acumulado de {score:.0f}/100 (rango intermedio {SCORE_UMBRAL_BAJO}-{SCORE_UMBRAL_ALTO}).",
@@ -361,20 +368,19 @@ def _veredicto_a_report(
             justificacion_veredicto=f"Señales de precaución detectadas:\n\n{ev}\n\nValide el origen antes de abrir enlaces.",
             veredicto="sospechoso",
         )
-        report.veredicto = "sospechoso"
-        return report
     elif veredicto_str == "revision_manual":
         # Requiere revisión manual — reportar como sospechoso
         report = generate_malicious_report(score, genes)
-        report.resumen = (
-            "⚠️ Requiere revisión manual: "
-            + report.resumen
-        )
+        report.resumen = "⚠️ Requiere revisión manual: " + report.resumen
         report.veredicto = "revision_manual"
         return report
     else:
         # sin_indicadores o benigno
         report = generate_benign_report(score)
+        salida_ia = getattr(resultado_agente, "salida", None)
+        if salida_ia is not None:  # zona gris descartada por el agente: su explicación, no el umbral
+            report.resumen, report.analisis_tecnico = salida_ia.resumen, salida_ia.analisis_tecnico
+            report.justificacion_veredicto = salida_ia.justificacion_veredicto
         report.veredicto = "sin_indicadores"
         return report
 
@@ -383,7 +389,7 @@ def analyze_email(email_data: EmailData) -> PhishingReport:
     """Pipeline principal de análisis de phishing (wire-up end-to-end).
 
     1. Banderas de cabeceras (spec 003) → evidencia para motor
-    2. Score genético (spec 007) → score_final
+    2. Score del clasificador de texto + banderas (spec 007) → score_final
        - Internamente: banderas + URLs (004) + adjuntos (005)
     3. VirusTotal (spec 006) → reputación URLs/dominio
     4. Ruta benigna (< )30), maliciosa (> 75) o zona gris (30–75)
@@ -393,7 +399,7 @@ def analyze_email(email_data: EmailData) -> PhishingReport:
     # Paso 1: Banderas de cabeceras (spec 003) para evidencia al motor
     resultado_band, verif_band = _evaluar_banderas_cabeceras(email_data)
 
-    # Paso 2: Score genético (spec 007)
+    # Paso 2: Score del clasificador de texto + banderas (spec 007)
     genetic_result = _genetic_score(email_data)
     score = genetic_result["score"]
     genes = genetic_result.get("genes_implicados", [])

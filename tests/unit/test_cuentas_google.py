@@ -6,6 +6,7 @@ from collections.abc import Iterator
 from typing import Any
 
 import pytest
+import requests
 from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 from src.api.app import create_app
@@ -98,7 +99,11 @@ def test_analizar_con_sesion_inicia_ciclo(
     cliente: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     llamadas: list[str] = []
-    monkeypatch.setattr(gg, "analizar_cuenta", lambda email: llamadas.append(email) or 0)
+    def _analizar(email: str) -> int:
+        llamadas.append(email)
+        return 0
+
+    monkeypatch.setattr(gg, "analizar_cuenta", _analizar)
     gg.guardar_cuenta("ana@example.com", "refresh")
     cliente.cookies.set("pg_cuenta", gg.firmar("sesion", {"email": "ana@example.com"}))
     r = cliente.post("/api/cuentas/google/analizar")
@@ -108,7 +113,7 @@ def test_analizar_con_sesion_inicia_ciclo(
 
 def test_desconectar_revoca_y_borra(cliente: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     revocados: list[Any] = []
-    monkeypatch.setattr(gg.requests, "post", lambda url, params, timeout: revocados.append(params))
+    monkeypatch.setattr(requests, "post", lambda url, params, timeout: revocados.append(params))
     gg.guardar_cuenta("ana@example.com", "refresh")
     cliente.cookies.set("pg_cuenta", gg.firmar("sesion", {"email": "ana@example.com"}))
     r = cliente.delete("/api/cuentas/google")

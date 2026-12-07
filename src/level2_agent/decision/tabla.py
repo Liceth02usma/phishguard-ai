@@ -1,6 +1,7 @@
 """Tabla de decisión del motor (spec 008, M09, FR-002).
 
-6 filas ordenadas que se evalúan cuando ninguna regla dura aplicó.
+7 filas ordenadas que se evalúan cuando ninguna regla dura aplicó (M09 + fila 3b,
+aprobada 2026-12-06: el agente puede descartar en la zona gris sin evidencia alta).
 Cada fila es un predicado sobre (score, agente, verificaciones, banderas)
 que produce (veredicto, severidad, ruta).
 
@@ -35,8 +36,19 @@ def _score_medio_agente_confirma(entrada: EntradaMotor) -> bool:
     return UMBRAL_BAJO <= score <= (UMBRAL_ALTO - 1) and entrada.confirmacion_agente is True
 
 
+def _score_medio_agente_descarta(entrada: EntradaMotor) -> bool:
+    """Fila 3b: score 30–75 Y agente descarta phishing (False) Y ninguna bandera alta."""
+    score = entrada.score_final.score_final
+    if not (UMBRAL_BAJO <= score <= (UMBRAL_ALTO - 1) and entrada.confirmacion_agente is False):
+        return False
+    severidades = [b.severidad for b in entrada.banderas_cabeceras]
+    severidades += [b.severidad for adj in entrada.resultado_adjuntos for b in adj.banderas]
+    severidades += [b.severidad for vt in entrada.resultados_vt for b in vt.banderas]
+    return "alta" not in severidades
+
+
 def _score_medio_agente_no_confirma(entrada: EntradaMotor) -> bool:
-    """Fila 4: score 30–75 Y agente no confirma (None o False)."""
+    """Fila 4: score 30–75 Y agente no opinó (None) o descartó con alguna bandera alta."""
     score = entrada.score_final.score_final
     return UMBRAL_BAJO <= score <= (UMBRAL_ALTO - 1) and entrada.confirmacion_agente is not True
 
@@ -73,7 +85,7 @@ def _score_bajo_sin_indicadores(entrada: EntradaMotor) -> bool:
     return True
 
 
-# --- Tabla de decisión (6 filas, research D4) ---
+# --- Tabla de decisión (7 filas, research D4 + fila 3b) ---
 
 
 def evaluar_tabla(
@@ -81,13 +93,14 @@ def evaluar_tabla(
 ) -> tuple[Veredicto, NivelSeveridad, Ruta]:
     """Evalúa la tabla de decisión; retorna (veredicto, severidad, ruta).
 
-    Se evalúan las 6 filas en orden; la primera que aplica produce
+    Se evalúan las 7 filas en orden; la primera que aplica produce
     el resultado. Por construcción, la fila 6 siempre aplica (catch-all).
     """
     predicados = [
         _hay_verificacion_incompleta,
         _score_alto,
         _score_medio_agente_confirma,
+        _score_medio_agente_descarta,
         _score_medio_agente_no_confirma,
         _score_bajo_con_bandera,
         _score_bajo_sin_indicadores,
@@ -96,6 +109,7 @@ def evaluar_tabla(
         ("revision_manual", "Medio", "heuristica"),
         ("malicioso", "Alto", "heuristica"),
         ("malicioso", "Alto", "ia"),
+        ("sin_indicadores", "Bajo", "ia"),
         ("sospechoso", "Medio", "heuristica"),
         ("sospechoso", "Medio", "heuristica"),
         ("sin_indicadores", "Bajo", "heuristica"),

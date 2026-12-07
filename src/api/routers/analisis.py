@@ -38,7 +38,7 @@ from src.api.csv_export import generar_csv
 from src.api.deps import APIKeyDep, CacheVTDep, RepoDep
 from src.api.eml_parser import parsear_eml, quitar_etiquetas_html
 from src.api.errors import EntradaGrandeError, NoEncontradoError
-from src.api.indicadores import DESCRIPCIONES_INDICADORES
+from src.api.indicadores import describir_indicador
 from src.api.routers.muestras import leer_fixture
 from src.api.schemas.analisis import (
     AdjuntoResponse,
@@ -260,14 +260,14 @@ async def post_analyses(
         resp.resultado.indicadores = [
             IndicadorResponse(
                 codigo=ind,
-                descripcion=DESCRIPCIONES_INDICADORES.get(ind, ind),
+                descripcion=describir_indicador(ind),
                 peso=1.0,
             )
             for ind in (report.indicadores_phishing or [])
         ]
         resp.resultado.analisis_tecnico = report.analisis_tecnico
         resp.resultado.justificacion_veredicto = report.justificacion_veredicto
-        resp.resultado.version_modelo = report.version_modelo or "clasificador_v1"
+        resp.resultado.version_modelo = report.version_modelo or "clasificador_v2"
         if report.score_clasificador is not None:
             resp.resultado.score_genetico = round(report.score_clasificador)
 

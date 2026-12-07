@@ -87,11 +87,11 @@ def test_r4_indicadores_tienen_descripcion_humana(client: TestClient) -> None:
         assert ind["descripcion"] != ind["codigo"], ind
 
 
-def test_r4_catalogo_cubre_todos_los_genes() -> None:
-    from src.api.indicadores import DESCRIPCIONES_INDICADORES
-    from src.level3_logic.genetic_logic import MAPEO_INDICES
+def test_r4_describe_terminos_y_deja_frases_del_agente() -> None:
+    from src.api.indicadores import describir_indicador
 
-    assert set(MAPEO_INDICES) <= set(DESCRIPCIONES_INDICADORES)
+    assert '"premio"' in describir_indicador("termino:premio")
+    assert describir_indicador("Remitente suplanta al banco") == "Remitente suplanta al banco"
 
 
 def test_r6_jobs_sin_credenciales_da_503(

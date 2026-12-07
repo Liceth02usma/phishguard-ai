@@ -1,14 +1,14 @@
 {
   "_test": {
     "name": "ai_agent",
-    "description": "Professional internal email, same domain, no suspicious features. Zero risk genes -> benign route (score < 30) per AC-SCO-01: the trained logistic classifier must score an email with no indicators below 30, so the old 'score = 50 with zero genes' expectation (pre-logistic) no longer applies. The 30-75 grey zone is covered by ambiguous emails (tests/unit/test_ac_mem_02_independencia.py).",
+    "description": "Internal meeting reminder (Spanish), same domain, no suspicious features -> benign route (score < 30). The 30-75 grey zone is covered by tests/unit/test_ac_mem_02_independencia.py.",
     "expected_route": "benign",
     "expected_score_max": 30
   },
-  "subject": "Meeting reminder for tomorrow",
+  "subject": "Recordatorio de la reunión de mañana",
   "recipient": "user@ucaldas.edu.co",
   "headers": "{\"from\": \"John Doe <john@ucaldas.edu.co>\", \"date\": \"Thu, 19 Jun 2026 10:30:00 +0200\"}",
-  "textBody": "I hope this message finds you well. I wanted to remind you about our meeting scheduled for tomorrow at 10 AM. We will be discussing the quarterly results and planning the next steps for our team. Please bring the documentation from last month. Let me know if you have any questions. Looking forward to our discussion.",
-  "htmlBody": "<html><body><p>I hope this message finds you well. I wanted to remind you about our meeting scheduled for tomorrow at 10 AM. We will be discussing the quarterly results and planning the next steps for our team. Please bring the documentation from last month. Let me know if you have any questions. Looking forward to our discussion.</p></body></html>",
+  "textBody": "Espero que se encuentren bien. Les recuerdo que mañana a las 10 de la mañana tenemos la reunión del equipo. Revisaremos los resultados del trimestre y planearemos los siguientes pasos. Por favor traigan la documentación del mes pasado. Si tienen alguna pregunta, me avisan. Nos vemos en la sala de juntas.",
+  "htmlBody": "<html><body><p>Espero que se encuentren bien. Les recuerdo que mañana a las 10 de la mañana tenemos la reunión del equipo. Revisaremos los resultados del trimestre y planearemos los siguientes pasos. Por favor traigan la documentación del mes pasado. Si tienen alguna pregunta, me avisan. Nos vemos en la sala de juntas.</p></body></html>",
   "message_id": "test-aiagent-001"
 }

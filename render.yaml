@@ -20,7 +20,11 @@ services:
       - key: LLM_MAX_DIARIO
         value: "100"
       - key: ACCIONES_DRY_RUN
-        value: "false"       # acciones reales: marca leído/etiqueta/archiva y crea tickets
+        value: "true"        # demo: analiza y guarda, sin tocar Gmail ni Jira ("false" = acciones reales)
+      - key: AUTHSERV_ID
+        value: mx.google.com # quien firma Authentication-Results en Gmail; vacío = auth nunca evaluada
+      - key: GROQ_API_KEY    # respaldo del LLM cuando Gemini agota cuota
+        sync: false
       - key: JIRA_INSTANCE_URL
         sync: false
       - key: JIRA_USER_EMAIL

@@ -81,9 +81,24 @@ def test_rama_tabla_fila3_agente_confirma() -> None:
     assert r.veredicto == "malicioso" and r.ruta == "ia"
 
 
-def test_rama_tabla_fila4_agente_no_confirma() -> None:
-    """Tabla fila 4: score 30–75 + agente no confirma → sospechoso."""
+def test_rama_tabla_fila3b_agente_descarta() -> None:
+    """Tabla fila 3b: score 30–75 + agente descarta + sin bandera alta → sin_indicadores."""
     entrada = entrada_ejemplo(score=50, confirmacion_agente=False)
+    from src.level2_agent.decision.motor import evaluar_veredicto
+
+    r = evaluar_veredicto(entrada)
+    assert (r.veredicto, r.ruta) == ("sin_indicadores", "ia")
+
+
+def test_rama_tabla_fila4_agente_descarta_con_bandera_alta() -> None:
+    """Tabla fila 4: el agente descarta pero hay bandera alta → sigue sospechoso."""
+    entrada = entrada_ejemplo(
+        score=50,
+        confirmacion_agente=False,
+        banderas_cabeceras=[
+            BanderaActivada(codigo="DMARC_FALLA", severidad="alta", puntos=15, detalle="d"),
+        ],
+    )
     from src.level2_agent.decision.motor import evaluar_veredicto
 
     r = evaluar_veredicto(entrada)

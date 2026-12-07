@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from email.header import decode_header, make_header
 from email.utils import getaddresses
 from typing import Any, Literal
 
@@ -64,6 +65,15 @@ def _primera_cabecera(cabeceras: list[Cabecera], nombre: str) -> str:
         if cab.nombre.lower() == nombre:
             return cab.valor
     return ""
+
+
+def _decodificar_asunto(crudo: str) -> str:
+    """Asunto legible: decodifica RFC 2047 (=?utf-8?B?...?=) y une las líneas plegadas."""
+    try:
+        texto = str(make_header(decode_header(crudo)))
+    except (ValueError, LookupError):  # codificación rota: mejor el crudo que nada
+        texto = crudo
+    return " ".join(texto.split())
 
 
 def _destinatario_limpio(to_crudo: str) -> str:
@@ -143,7 +153,7 @@ def _ensamblar(
     return EmailData(
         htmlBody=correo.cuerpo_html,
         headers=_headers_legado(correo.cabeceras),
-        subject=_primera_cabecera(correo.cabeceras, "subject"),
+        subject=_decodificar_asunto(_primera_cabecera(correo.cabeceras, "subject")),
         recipient=_destinatario_limpio(_primera_cabecera(correo.cabeceras, "to")),
         textBody=correo.cuerpo_texto,
         message_id=message_id,

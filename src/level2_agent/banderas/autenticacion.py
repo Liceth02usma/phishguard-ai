@@ -86,12 +86,18 @@ def calcular_autenticacion(
 
 
 class SpfFalla:
-    """SPF evaluado como ``fail``/``softfail``."""
+    """SPF evaluado como ``fail``/``softfail``.
+
+    Un ``softfail`` con DKIM ``pass`` no cuenta: es el patrón normal de un reenvío
+    (la IP cambia, la firma no) y DMARC lo aceptaría igual.
+    """
 
     codigo = "SPF_FALLA"
 
     def evaluar(self, ctx: ContextoEvaluacion) -> BanderaActivada | None:
         est = ctx.autenticacion.estados.spf
+        if est == "softfail" and ctx.autenticacion.estados.dkim == "pass":
+            return None
         if est in ("fail", "softfail"):
             return fabricar_bandera(self.codigo, f"SPF evaluado como {est}")
         return None

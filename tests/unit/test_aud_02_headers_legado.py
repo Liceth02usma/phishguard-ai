@@ -8,8 +8,6 @@ usaba `json.loads(email_data.headers)` fallaba y degradaba en silencio:
   (spec 010) se calculaba sin remitente y los tickets Jira no lo mostraban.
 - `agent._extraer_dominio_remitente` → "" siempre → la consulta VT del
   dominio del remitente NUNCA se ejecutaba (agent.py: `if dominio:`).
-- `genetic_logic._parsear_headers` → no encontraba claves → los genes
-  derivados de cabeceras (from/date/received/...) perdían su entrada.
 
 Fix aplicado: `_headers_legado` usa `json.dumps` + los consumidores hacen
 búsqueda case-insensitive (las claves van en minúsculas). Estas pruebas son
@@ -51,16 +49,6 @@ def test_agent_dominio_remitente(fabrica_eml) -> None:  # type: ignore[no-untype
 
     ed = _email_data(fabrica_eml)
     assert _extraer_dominio_remitente(ed) == "empresa.com"
-
-
-def test_genetico_parsea_from(fabrica_eml) -> None:  # type: ignore[no-untyped-def]
-    """La lógica genética debe leer el remitente desde headers."""
-    from src.level3_logic.genetic_logic import _parsear_headers
-
-    ed = _email_data(fabrica_eml)
-    parsed = _parsear_headers(ed.headers)
-    assert "from" in parsed, parsed
-    assert "juan.perez@empresa.com" in parsed["from"]
 
 
 def test_headers_conserva_valores_caracterizacion(fabrica_eml) -> None:  # type: ignore[no-untyped-def]

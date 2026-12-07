@@ -13,17 +13,16 @@ from typing import Any, Final
 
 from pydantic import BaseModel, Field
 from src.level2_agent.analisis_urls.modelos import TIMEOUT_URL_SEGUNDOS, TOPE_SALTOS
-from src.level3_logic.genetic_logic import SHORTENERS
 
 
 class ConfiguracionError(ValueError):
     """Configuración inválida detectada antes de analizar (Art. III.9)."""
 
 
-# Defaults grounded: acortadores = SHORTENERS existentes en genetic_logic (D8);
+# Defaults grounded: acortadores = los SHORTENERS del extractor de genes original (D8);
 # parámetros sensibles = los 7 literales de FR-007 (D12); tracking/TLD/umbral =
 # propuestas documentadas en research D8, marcadas [VERIFICAR] en quickstart.
-_ACORTADORES_SEMILLA: Final[frozenset[str]] = frozenset(SHORTENERS)
+_ACORTADORES_SEMILLA: Final[frozenset[str]] = frozenset({"bit.ly", "tinyurl", "goo.gl", "t.co"})
 _TLDS_RIESGO_DEFECTO: Final[frozenset[str]] = frozenset(
     {"zip", "mov", "tk", "ml", "cf", "ga", "gq"}
 )

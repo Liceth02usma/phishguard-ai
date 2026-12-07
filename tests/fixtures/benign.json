@@ -1,15 +1,14 @@
 {
   "_test": {
     "name": "benign",
-    "description": "Email from free domain, short subject, has phone number. Score ~21 -> benign route (score < 30).",
+    "description": "Personal email from a free domain (Spanish), short subject, phone number, no bait. Text classifier -> benign route (score < 30).",
     "expected_route": "benign",
-    "expected_score_max": 30,
-    "genes_esperados": ["dominio_gratuito", "asunto_corto", "telefono_detectado"]
+    "expected_score_max": 30
   },
-  "subject": "Hi",
+  "subject": "Hola",
   "recipient": "someuser@gmail.com",
   "headers": "{\"from\": \"someuser@gmail.com\", \"date\": \"Thu, 19 Jun 2026 10:30:00 +0200\"}",
-  "textBody": "I hope this message finds you well. I wanted to follow up on our previous conversation regarding the project timeline. We have made significant progress on the initial phase and would like to schedule a meeting to discuss the next steps. Please let me know your availability for next week. You can reach me directly at +1-555-123-4567 if you have any questions. Looking forward to hearing from you soon.",
-  "htmlBody": "<html><body><p>I hope this message finds you well. I wanted to follow up on our previous conversation regarding the project timeline. We have made significant progress on the initial phase and would like to schedule a meeting to discuss the next steps. Please let me know your availability for next week. You can reach me directly at +1-555-123-4567 if you have any questions. Looking forward to hearing from you soon.</p></body></html>",
+  "textBody": "Espero que estés muy bien. Te escribo para retomar lo que hablamos sobre el cronograma del proyecto. Ya avanzamos bastante en la primera fase y me gustaría que nos reuniéramos para revisar los siguientes pasos. Cuéntame qué disponibilidad tienes la próxima semana. Si tienes dudas, me puedes llamar al 310 555 4567. Quedo atenta a tu respuesta.",
+  "htmlBody": "<html><body><p>Espero que estés muy bien. Te escribo para retomar lo que hablamos sobre el cronograma del proyecto. Ya avanzamos bastante en la primera fase y me gustaría que nos reuniéramos para revisar los siguientes pasos. Cuéntame qué disponibilidad tienes la próxima semana. Si tienes dudas, me puedes llamar al 310 555 4567. Quedo atenta a tu respuesta.</p></body></html>",
   "message_id": "test-benign-001"
 }

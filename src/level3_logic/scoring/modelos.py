@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, Field, model_validator
 from src.level2_agent.banderas.modelos import TOPE_PUNTOS_BANDERAS
 from src.level3_logic.modelo import ModeloError as ModeloError  # noqa: F401 — re-export
 
@@ -36,23 +36,27 @@ class GenImplicado(BaseModel):
 class ScoreFinal(BaseModel):
     """Resultado final del scoring: score_clasificador + puntos_banderas.
 
-    Invariante: score_final == min(100, round(score_clasificador + puntos_banderas)).
+    Invariante: score_final == min(tope, round(score_clasificador + puntos_banderas)).
+    tope = 100 si hay al menos una bandera de severidad alta; si no, SCORE_UMBRAL_ALTO (75):
+    el texto solo nunca manda un correo a la ruta maliciosa, lo decide el agente (AC-CLF-07).
     """
 
     score_final: int
     score_clasificador: float
     puntos_banderas: int
     version_modelo: str
+    tope: int = Field(default=100, ge=0, le=100)
     genes_implicados: list[GenImplicado] = []
     banderas: list[BanderaScoring] = []
 
     @model_validator(mode="after")
     def _validar_invariante(self) -> ScoreFinal:
-        esperado = min(100, round(self.score_clasificador + self.puntos_banderas))
+        esperado = min(self.tope, round(self.score_clasificador + self.puntos_banderas))
         if self.score_final != esperado:
             raise ValueError(
                 f"Invariante rota: score_final={self.score_final} != "
-                f"min(100, round({self.score_clasificador} + {self.puntos_banderas})) = {esperado}"
+                f"min({self.tope}, round({self.score_clasificador} + "
+                f"{self.puntos_banderas})) = {esperado}"
             )
         if self.puntos_banderas > TOPE_PUNTOS_BANDERAS:
             raise ValueError(

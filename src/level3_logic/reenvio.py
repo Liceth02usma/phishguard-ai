@@ -1,9 +1,8 @@
-"""Utilidades para correos reenviados y verificación de dominios confiables.
+"""Utilidades para correos reenviados.
 
 Permite desenvolver encabezados de reenvío (Gmail, Outlook, Apple Mail)
 cuando un usuario reenvía un mensaje a la bandeja de análisis, para que el
-evaluador genético analice el remitente original en lugar de penalizar la
-cuenta que reenvió el correo.
+clasificador use el asunto original y no el "Fwd:" de quien lo reenvió.
 """
 
 from __future__ import annotations
@@ -43,7 +42,7 @@ class InfoReenvio:
     asunto_original: str = ""
 
 
-def _html_plano_basico(html: str) -> str:
+def html_a_texto(html: str) -> str:
     """Convierte saltos de bloque HTML a líneas y elimina etiquetas."""
     if not html:
         return ""
@@ -87,7 +86,7 @@ def desenvolver_reenvio(subject: str, text_body: str, html_body: str) -> InfoRee
     o un marcador explícito de mensaje reenviado en el cuerpo.
     """
     tiene_prefijo = bool(_PREFIJO_REENVIO.match(subject or ""))
-    cuerpo = text_body if text_body and text_body.strip() else _html_plano_basico(html_body)
+    cuerpo = text_body if text_body and text_body.strip() else html_a_texto(html_body)
     marcador = _MARCADOR_REENVIO.search(cuerpo)
 
     if not tiene_prefijo and not marcador:
@@ -114,25 +113,3 @@ def desenvolver_reenvio(subject: str, text_body: str, html_body: str) -> InfoRee
         remitente_dominio=dominio,
         asunto_original=asunto_orig,
     )
-
-
-def es_dominio_confiable(dominio: str, dominios_conocidos: set[str]) -> bool:
-    """True si `dominio` coincide exactamente o es subdominio de alguno en la lista."""
-    d = dominio.strip().lower().rstrip(".")
-    if not d:
-        return False
-    for base in dominios_conocidos:
-        b = base.strip().lower().rstrip(".")
-        if not b:
-            continue
-        if d == b or d.endswith("." + b):
-            return True
-    return False
-
-
-def es_host_acortador(host: str, shorteners: list[str] | tuple[str, ...]) -> bool:
-    """True si el host de la URL es exactamente un acortador conocido o subdominio suyo."""
-    h = host.strip().lower().rstrip(".")
-    if not h:
-        return False
-    return any(h == sh or h.endswith("." + sh) for sh in shorteners)

@@ -228,7 +228,7 @@ def test_remitente_flujo_completo(
     assert capturas["entrada"].remitente == "juan.perez@empresa.com"
 
 
-def test_process_message_omite_correo_ya_analizado(monkeypatch) -> None:
+def test_process_message_omite_correo_ya_analizado(monkeypatch: pytest.MonkeyPatch) -> None:
     from unittest.mock import MagicMock
 
     from src.gmail_integration import gmail_poller

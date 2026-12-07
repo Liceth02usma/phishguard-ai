@@ -63,7 +63,12 @@ def validar_salida(raw: str) -> SalidaAgente | None:
     data = _extraer_json(cleaned)
     if data is None:
         return None
-
+    # Un texto largo se recorta, no se descarta la opinión entera (temperatura 0: el
+    # reintento devolvería lo mismo). Los límites siguen garantizados.
+    for campo, info in SalidaAgente.model_fields.items():
+        tope = next((m.max_length for m in info.metadata if hasattr(m, "max_length")), None)
+        if tope and isinstance(data.get(campo), str):
+            data[campo] = data[campo][:tope]
     try:
         return SalidaAgente.model_validate(data)
     except Exception:

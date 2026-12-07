@@ -1,0 +1,121 @@
+{
+  "fecha": "2026-12-06",
+  "datasets": {
+    "sintetico": {
+      "n": 446,
+      "phishing": 222
+    },
+    "spaphish": {
+      "n": 1395,
+      "phishing": 731
+    },
+    "spearphishmx": {
+      "n": 1642,
+      "phishing": 1642
+    }
+  },
+  "n": 3483,
+  "phishing": 2595,
+  "legitimos": 888,
+  "hiperparametros": {
+    "tfidf__ngram_range": "(1, 2)",
+    "tfidf__min_df": "2",
+    "clasificador__C": "30.0"
+  },
+  "peso_sintetico": 3.0,
+  "cv_5_pliegues_agrupada": {
+    "n": 3483,
+    "matriz_confusion": {
+      "tp": 2492,
+      "fp": 42,
+      "tn": 846,
+      "fn": 103
+    },
+    "accuracy": 0.9584,
+    "precision": 0.9834,
+    "sensibilidad": 0.9603,
+    "especificidad": 0.9527,
+    "f1": 0.9717,
+    "f2": 0.9648,
+    "roc_auc": 0.9896,
+    "pr_auc": 0.9967,
+    "rutas_pct": {
+      "benigna_<30": 24.83,
+      "zona_gris_30_75": 5.74,
+      "maliciosa_>75": 69.42
+    },
+    "phishing_a_benigna": 70,
+    "legitimo_a_maliciosa": 12
+  },
+  "cv_solo_spaphish": {
+    "n": 1395,
+    "matriz_confusion": {
+      "tp": 670,
+      "fp": 31,
+      "tn": 633,
+      "fn": 61
+    },
+    "accuracy": 0.9341,
+    "precision": 0.9558,
+    "sensibilidad": 0.9166,
+    "especificidad": 0.9533,
+    "f1": 0.9358,
+    "f2": 0.9241,
+    "roc_auc": 0.9826,
+    "pr_auc": 0.9859,
+    "rutas_pct": {
+      "benigna_<30": 45.23,
+      "zona_gris_30_75": 9.96,
+      "maliciosa_>75": 44.8
+    },
+    "phishing_a_benigna": 37,
+    "legitimo_a_maliciosa": 9
+  },
+  "externo_correos_comprobacion": {
+    "n": 21,
+    "matriz_confusion": {
+      "tp": 13,
+      "fp": 1,
+      "tn": 6,
+      "fn": 1
+    },
+    "accuracy": 0.9048,
+    "precision": 0.9286,
+    "sensibilidad": 0.9286,
+    "especificidad": 0.8571,
+    "f1": 0.9286,
+    "f2": 0.9286,
+    "roc_auc": 0.9286,
+    "pr_auc": 0.9571,
+    "rutas_pct": {
+      "benigna_<30": 23.81,
+      "zona_gris_30_75": 28.57,
+      "maliciosa_>75": 47.62
+    },
+    "phishing_a_benigna": 0,
+    "legitimo_a_maliciosa": 1,
+    "scores": {
+      "1-maligno_obvio": 100.0,
+      "2-maligno_obvio": 99.7,
+      "3-maligno_obvio": 100.0,
+      "4-maligno_obvio": 99.7,
+      "5-maligno_obvio": 99.6,
+      "6-maligno_obvio": 99.7,
+      "7-maligno_obvio": 48.9,
+      "8-maligno_intermedio": 94.9,
+      "9-maligno_intermedio": 94.2,
+      "10-maligno_intermedio": 74.4,
+      "11-maligno_intermedio": 52.6,
+      "12-maligno_intermedio": 53.2,
+      "13-maligno_intermedio": 99.8,
+      "14-maligno_intermedio": 57.1,
+      "15-benigno": 22.1,
+      "16-benigno": 29.9,
+      "17-benigno": 16.7,
+      "18-benigno": 3.9,
+      "19-benigno": 1.1,
+      "20-benigno": 47.2,
+      "21-benigno": 95.6
+    }
+  }
+}

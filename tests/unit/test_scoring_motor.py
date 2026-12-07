@@ -5,6 +5,7 @@ Cero red real (Art. II.5). Dobles de 003/004/005.
 
 from __future__ import annotations
 
+import pytest
 from src.level2_agent.banderas.modelos import TOPE_PUNTOS_BANDERAS
 from src.level2_agent.models import EmailData
 
@@ -90,7 +91,7 @@ class TestCalcularScoreFinal:
 
         email = _email_data()
         resultado = calcular_score_final(email)
-        assert resultado.version_modelo == "clasificador_v1"
+        assert resultado.version_modelo == "clasificador_v2"
 
     def test_score_clasificador_presente(self) -> None:
         """ScoreFinal incluye score_clasificador."""
@@ -101,12 +102,13 @@ class TestCalcularScoreFinal:
         assert 0.0 <= resultado.score_clasificador <= 100.0
 
     def test_invariante_score_final(self) -> None:
-        """score_final == min(100, round(score_clasificador + puntos_banderas))."""
+        """score_final == min(tope, round(score_clasificador + puntos_banderas))."""
         from src.level3_logic.scoring import calcular_score_final
 
         email = _email_data(subject="Verifique su cuenta")
         resultado = calcular_score_final(email)
-        esperado = min(100, round(resultado.score_clasificador + resultado.puntos_banderas))
+        suma = round(resultado.score_clasificador + resultado.puntos_banderas)
+        esperado = min(resultado.tope, suma)
         assert resultado.score_final == esperado
 
     def test_banderas_con_origen(self) -> None:
@@ -128,3 +130,35 @@ class TestCalcularScoreFinal:
         resultado = calcular_score_final(email)
         # Email limpio: puede tener 0 banderas o algunas por defecto
         assert resultado.puntos_banderas >= 0
+
+
+class TestTopeSinEvidenciaFuerte:
+    """AC-CLF-07: el texto solo no manda a la ruta maliciosa; hace falta una bandera alta."""
+
+    _TEXTO = "URGENTE: su cuenta será suspendida hoy. Ingrese su contraseña y tarjeta de inmediato"
+
+    def test_solo_texto_se_queda_en_zona_gris(self) -> None:
+        from src.level3_logic.scoring import calcular_score_final
+
+        r = calcular_score_final(_email_data(subject="Verifique su cuenta", textBody=self._TEXTO))
+        assert r.score_clasificador > 75
+        assert (r.tope, r.score_final) == (75, 75)
+
+    def test_bandera_alta_habilita_ruta_maliciosa(self) -> None:
+        from src.level3_logic.scoring import calcular_score_final
+
+        texto = f"{self._TEXTO}: http://198.51.100.23/login"
+        r = calcular_score_final(_email_data(subject="Verifique su cuenta", textBody=texto))
+        assert any(b.codigo == "URL_HOST_IP" for b in r.banderas)
+        assert r.tope == 100 and r.score_final > 75
+
+
+def test_invariante_con_score_que_redondea_al_medio(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Regresión (bandeja real): 14.4951 redondeaba distinto en score_final y el invariante."""
+    from src.level3_logic.modelo import Prediccion
+    from src.level3_logic.scoring import calcular_score_final, motor
+
+    monkeypatch.setattr(motor, "predecir", lambda _m, _t: Prediccion(0.144951, 14.4951, []))
+    r = calcular_score_final(_email_data(subject="x", textBody="hola"))
+    assert r.score_final == min(r.tope, round(r.score_clasificador + r.puntos_banderas))
+    assert r.score_clasificador == round(r.score_clasificador, 2)  # expuesto a 2 decimales

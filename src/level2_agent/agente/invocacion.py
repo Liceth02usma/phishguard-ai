@@ -52,4 +52,7 @@ def invocar_con_herramientas(llm: Any, prompt: str, herramientas: list[Any] | No
 
 
 def _texto(respuesta: Any) -> str:
-    return str(respuesta.content) if hasattr(respuesta, "content") else str(respuesta)
+    contenido = getattr(respuesta, "content", respuesta)
+    if isinstance(contenido, list):  # Gemini puede devolver partes: str o {"type": "text", ...}
+        return "".join(p if isinstance(p, str) else str(p.get("text", "")) for p in contenido)
+    return str(contenido)

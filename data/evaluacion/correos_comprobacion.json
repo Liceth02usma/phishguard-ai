@@ -1,0 +1,180 @@
+{
+  "dataset_info": {
+    "total": 21,
+    "distribucion": {
+      "maligno_obvio": 7,
+      "maligno_intermedio": 7,
+      "benigno": 7
+    }
+  },
+  "correos": [
+    {
+      "id": 1,
+      "etiqueta_detalle": "maligno_obvio",
+      "es_phishing": 1,
+      "remitente": "Seguridad Banco Nacional <alertas@seguridad-cuenta-991.example.com>",
+      "asunto": "URGENTE: Su cuenta a sido SUSPENDIDA!!! Verifique ahora",
+      "cuerpo": "Estimado cliente, detectamos un acceso no autorizado desde otro pais. Tiene 24 horas para confirmar su usuario, contraseña y clave dinamica o perdera sus fondos permanentemente. Ingrese aqui: http://198.51.100.42/banco/verificar.php"
+    },
+    {
+      "id": 2,
+      "etiqueta_detalle": "maligno_obvio",
+      "es_phishing": 1,
+      "remitente": "Soporte Netflix <pagos@actualizacion-facturacion-vip.example.com>",
+      "asunto": "Su suscripcion fue cancelada por pago rechazado!!",
+      "cuerpo": "Hola, no pudimos cobrar su membresia mensual. Actualize los datos de su tarjeta de credito inmediatamente en el siguiente enlace para evitar la eliminacion de su perfil: http://203.0.113.18/renovar-pago"
+    },
+    {
+      "id": 3,
+      "etiqueta_detalle": "maligno_obvio",
+      "es_phishing": 1,
+      "remitente": "Aduanas y Envios <notificacion@paqueteria-express-01.example.com>",
+      "asunto": "Paquete retenido en aduana - Pague tasa de 1.99 USD",
+      "cuerpo": "Su envio internacional #884920 esta detenido por falta de pago de impuestos aduaneros. Realice el pago con su tarjeta aqui para liberar la entrega hoy mismo: http://198.51.100.77/aduanas/pago.html"
+    },
+    {
+      "id": 4,
+      "etiqueta_detalle": "maligno_obvio",
+      "es_phishing": 1,
+      "remitente": "Administrador Correo <admin@soporte-webmail-alerta.example.com>",
+      "asunto": "ALERTA DE BUZON LLENO: Su correo se cerrara en 2 horas",
+      "cuerpo": "Su cuota de almacenamiento llego al 99.9%. Haga clic en el enlace e inicie sesion con su correo y clave actual para ampliar su espacio gratis: http://203.0.113.55/webmail/login"
+    },
+    {
+      "id": 5,
+      "etiqueta_detalle": "maligno_obvio",
+      "es_phishing": 1,
+      "remitente": "Premios Internacionales <ganador@sorteo-millonario-2026.example.com>",
+      "asunto": "FELICIDADES!! Ganaste un iPhone 17 Pro Max y 5,000 dolares",
+      "cuerpo": "Su direccion de correo fue seleccionada al azar como ganadora de nuestro sorteo anual. Reclame su premio enviando sus datos personales y numero de cuenta bancaria en: http://198.51.100.12/reclamar"
+    },
+    {
+      "id": 6,
+      "etiqueta_detalle": "maligno_obvio",
+      "es_phishing": 1,
+      "remitente": "Agencia Tributaria <notificaciones@impuestos-devolucion-urgente.example.com>",
+      "asunto": "Aviso de reembolso fiscal aprobado por $1,450.00",
+      "cuerpo": "Usted tiene un saldo a favor listo para ser depositado. Complete el formulario con su documento de identidad y credenciales bancarias para recibir el abono en 12 horas: http://203.0.113.89/devolucion"
+    },
+    {
+      "id": 7,
+      "etiqueta_detalle": "maligno_obvio",
+      "es_phishing": 1,
+      "remitente": "Seguridad Microsoft <no-reply@alerta-inicio-sesion-00.example.com>",
+      "asunto": "Alguien mas ingreso a su cuenta desde Rusia",
+      "cuerpo": "Detectamos actividad sospechosa en su perfil. Si no fue usted, cancele el acceso introduciendo su contraseña antigua y nueva en este portal seguro: http://198.51.100.204/seguridad/reset"
+    },
+    {
+      "id": 8,
+      "etiqueta_detalle": "maligno_intermedio",
+      "es_phishing": 1,
+      "remitente": "Laura Gómez - Facturación <lgomez@proveedores-logisticos.example.com>",
+      "asunto": "Re: Actualización de tarifario Q4 y factura pendiente #4082",
+      "cuerpo": "Hola, te comparto la versión corregida de la factura #4082 junto con el anexo de tarifas que revisamos la semana pasada. Por tamaño de archivo lo subimos a nuestro portal documental. Revísalo y apruébalo antes del cierre de hoy aquí: https://docs-proveedores-logisticos.example.com/auth/documento?id=4082"
+    },
+    {
+      "id": 9,
+      "etiqueta_detalle": "maligno_intermedio",
+      "es_phishing": 1,
+      "remitente": "Recursos Humanos <rrhh@portal-beneficios-corp.example.com>",
+      "asunto": "Actualización obligatoria de póliza médica y beneficiarios 2026",
+      "cuerpo": "Estimado colaborador, estamos renovando el convenio de salud corporativo. Por favor ingresa con tus credenciales de red al portal de bienestar antes del viernes para confirmar tus beneficiarios vigentes: https://beneficios-corp.example.com/sso/login"
+    },
+    {
+      "id": 10,
+      "etiqueta_detalle": "maligno_intermedio",
+      "es_phishing": 1,
+      "remitente": "Notificaciones DocuSign <notificaciones@envios-documentos-sign.example.com>",
+      "asunto": "Andrés Martínez te envió 'Acuerdo de Confidencialidad_v2.pdf' para firmar",
+      "cuerpo": "Andrés Martínez ha solicitado tu firma electrónica en un documento comercial. Haz clic en el botón para revisar el archivo y validar tu identidad con tu correo corporativo: https://sign-viewer.example.com/doc/99384-nda"
+    },
+    {
+      "id": 11,
+      "etiqueta_detalle": "maligno_intermedio",
+      "es_phishing": 1,
+      "remitente": "Mesa de Ayuda TI <soporte.ti@helpdesk-interno.example.com>",
+      "asunto": "Migración de certificados VPN - Acción requerida",
+      "cuerpo": "Hola equipo, este fin de semana actualizaremos los servidores de acceso remoto. Para evitar perder conexión el lunes, descarga el nuevo perfil de configuración e inicia sesión con tu usuario de dominio en: https://vpn-config.example.com/actualizar"
+    },
+    {
+      "id": 12,
+      "etiqueta_detalle": "maligno_intermedio",
+      "es_phishing": 1,
+      "remitente": "Comercio Electrónico <reembolsos@atencion-compradores.example.com>",
+      "asunto": "Confirmación de devolución #PED-77412 procesada parcialmente",
+      "cuerpo": "Hemos recibido tu solicitud de devolución por el pedido #PED-77412. Sin embargo, el método de pago original no admite abonos directos. Ingresa al centro de resoluciones para vincular una cuenta alternativa: https://resoluciones-pagos.example.com/caso/77412"
+    },
+    {
+      "id": 13,
+      "etiqueta_detalle": "maligno_intermedio",
+      "es_phishing": 1,
+      "remitente": "Carlos Ruiz (Dirección General) <cruiz.dir@empresa-consultoria.example.com>",
+      "asunto": "Consulta rápida / Transferencia proveedor confidencial",
+      "cuerpo": "Hola, estoy en medio de una reunión con directorio y no puedo atender llamadas. Necesito que gestiones con urgencia el pago de una factura de auditoría externa antes de las 4:00 p. m. Respóndeme por aquí para enviarte los datos bancarios y el certificado."
+    },
+    {
+      "id": 14,
+      "etiqueta_detalle": "maligno_intermedio",
+      "es_phishing": 1,
+      "remitente": "Plataforma de Reuniones <invitaciones@cloud-meet-recording.example.com>",
+      "asunto": "Grabación disponible: Comité de Presupuesto Semanal",
+      "cuerpo": "La grabación y transcripción de la reunión 'Comité de Presupuesto Semanal' ya está lista. El anfitrión restringió el acceso solo a participantes invitados; inicia sesión con tu cuenta de correo para reproducirla: https://cloud-meet-recording.example.com/play/8821"
+    },
+    {
+      "id": 15,
+      "etiqueta_detalle": "benigno",
+      "es_phishing": 0,
+      "remitente": "Equipo de Cuentas <no-responder@notificaciones.empresa-ejemplo.com>",
+      "asunto": "Confirmación de cambio de contraseña en tu cuenta",
+      "cuerpo": "Hola, Carlos: Te confirmamos que la contraseña de tu cuenta asociada a carlos.mendoza@ejemplo.com se actualizó correctamente hoy a las 10:42 a. m. Si realizaste este cambio, no necesitas hacer nada. Si no lo reconoces, consulta nuestra guía en: https://www.empresa-ejemplo.com/ayuda/seguridad-cuenta"
+    },
+    {
+      "id": 16,
+      "etiqueta_detalle": "benigno",
+      "es_phishing": 0,
+      "remitente": "Facturación Electrónica <facturas@tienda-tecnologia.ejemplo.com>",
+      "asunto": "Tu recibo de compra #90412 en Tienda Tecnología",
+      "cuerpo": "Gracias por tu compra. Adjuntamos el resumen de tu pedido #90412 por un total de $125.00 USD pagado con tarjeta terminada en 4419. Puedes consultar el estado del envío desde la sección 'Mis Pedidos' de nuestra aplicación oficial."
+    },
+    {
+      "id": 17,
+      "etiqueta_detalle": "benigno",
+      "es_phishing": 0,
+      "remitente": "Boletín Ingeniería de Datos <newsletter@comunidad-datos.ejemplo.com>",
+      "asunto": "Edición #48: Métricas de evaluación en modelos desbalanceados",
+      "cuerpo": "Hola, esta semana analizamos cómo interpretar Precision, Recall y F1-Score cuando trabajas con conjuntos de datos de detección de anomalías. Lee el artículo completo en nuestro blog: https://www.comunidad-datos.ejemplo.com/blog/metricas-evaluacion"
+    },
+    {
+      "id": 18,
+      "etiqueta_detalle": "benigno",
+      "es_phishing": 0,
+      "remitente": "Sofía Navarro <snavarro@estudio-arquitectura.ejemplo.com>",
+      "asunto": "Minuta de reunión y próximos pasos - Proyecto Norte",
+      "cuerpo": "Hola equipo, gracias por conectarse hoy. Les comparto los acuerdos principales: 1) Revisión de planos estructurales el jueves. 2) Entrega de presupuesto preliminar el lunes siguiente. Quedo atenta a sus comentarios por este mismo hilo."
+    },
+    {
+      "id": 19,
+      "etiqueta_detalle": "benigno",
+      "es_phishing": 0,
+      "remitente": "Aerolíneas del Sur <confirmaciones@vuelos-sur.ejemplo.com>",
+      "asunto": "Tu check-in ya está disponible - Reserva KLM82P",
+      "cuerpo": "Tu vuelo BOG - MDE programado para mañana a las 08:15 a. m. ya tiene el check-in habilitado. Recuerda llegar con 2 horas de anticipación al aeropuerto. Puedes gestionar tu pase de abordar directamente en nuestra app móvil."
+    },
+    {
+      "id": 20,
+      "etiqueta_detalle": "benigno",
+      "es_phishing": 0,
+      "remitente": "Alertas de Seguridad <seguridad@red-profesional.ejemplo.com>",
+      "asunto": "Nuevo inicio de sesión desde un dispositivo Chrome en Windows",
+      "cuerpo": "Detectamos un inicio de sesión en tu cuenta el 30 de noviembre de 2026 a las 09:15 a. m. desde Bogotá, Colombia. Si fuiste tú, puedes ignorar este mensaje. Nunca te pediremos tu contraseña por correo electrónico."
+    },
+    {
+      "id": 21,
+      "etiqueta_detalle": "benigno",
+      "es_phishing": 0,
+      "remitente": "Soporte Plataforma Cloud <soporte@nube-servicios.ejemplo.com>",
+      "asunto": "Mantenimiento programado para el domingo 6 de diciembre",
+      "cuerpo": "Te informamos que realizaremos labores de mantenimiento en nuestros servidores de base de datos el domingo de 02:00 a 04:00 UTC. Durante esta ventana podrían presentarse breves intermitencias. Consulta el estado en tiempo real en: https://status.nube-servicios.ejemplo.com"
+    }
+  ]
+}

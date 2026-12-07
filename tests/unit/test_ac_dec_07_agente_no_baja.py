@@ -62,9 +62,9 @@ def test_agente_confirma_sin_regla_dura() -> None:
 
 
 def test_agente_no_confirma_sin_regla_dura() -> None:
-    """Sin regla dura + agente no confirma → sospechoso (no sube a malicioso)."""
+    """Sin regla dura ni bandera alta + agente descarta → sin_indicadores (fila 3b)."""
     entrada = entrada_ejemplo(score=50, confirmacion_agente=False)
     from src.level2_agent.decision.motor import evaluar_veredicto
 
     resultado = evaluar_veredicto(entrada)
-    assert resultado.veredicto == "sospechoso"
+    assert resultado.veredicto == "sin_indicadores"

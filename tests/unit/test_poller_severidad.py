@@ -19,9 +19,9 @@ def test_critico_con_tilde_se_normaliza() -> None:
 
 def test_entrada_acciones_acepta_reporte_critico() -> None:
     ed = EmailData(
-        subject="Verify access",
+        subject="Verifique su acceso",
         recipient="victim@gmail.com",
-        textBody="Click here: http://phish.com/login",
+        textBody="Su cuenta será suspendida hoy. Verifique su acceso: http://198.51.100.23/login",
         htmlBody="",
         headers='{"from": "attacker@evil.com", "date": "Mon, 01 Jan 2026 03:00:00 +0000"}',
     )
@@ -32,7 +32,7 @@ def test_entrada_acciones_acepta_reporte_critico() -> None:
         nivel_severidad=_severidad_para_acciones(rep.nivel_severidad),  # type: ignore[arg-type]
         message_id="m1",
         remitente="attacker@evil.com",
-        asunto="Verify access",
+        asunto="Verifique su acceso",
         urls=[],
         reporte=rep,
         origen="gmail",

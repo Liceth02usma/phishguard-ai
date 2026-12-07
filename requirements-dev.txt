@@ -1,0 +1,4 @@
+# Solo desarrollo: entrenamiento offline del clasificador (scripts/entrenar_clasificador_tfidf.py).
+# NO va en el Dockerfile: en runtime la inferencia es Python puro (src/level3_logic/modelo.py).
+-r requirements.txt
+scikit-learn==1.9.1

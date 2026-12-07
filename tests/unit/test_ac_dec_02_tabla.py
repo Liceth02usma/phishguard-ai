@@ -1,6 +1,6 @@
 """AC-DEC-02: tabla de decisión probada en sus límites (score 29/30/75/76).
 
-M09 define 6 filas en la tabla de decisión. Este archivo prueba los
+M09 define 6 filas en la tabla de decisión (más la fila 3b, 2026-12-06). Este archivo prueba los
 valores límite del score (29, 30, 75, 76) con y sin confirmación del
 agente, verificando el veredicto, severidad y ruta correctos.
 """
@@ -21,9 +21,9 @@ from dobles_decision import entrada_ejemplo
         (29, False, "sin_indicadores", "Bajo", "heuristica"),
         # score 30–75 sin agente → sospechoso
         (30, None, "sospechoso", "Medio", "heuristica"),
-        (30, False, "sospechoso", "Medio", "heuristica"),
+        (30, False, "sin_indicadores", "Bajo", "ia"),  # fila 3b
         (75, None, "sospechoso", "Medio", "heuristica"),
-        (75, False, "sospechoso", "Medio", "heuristica"),
+        (75, False, "sin_indicadores", "Bajo", "ia"),  # fila 3b
         # score 30–75 con agente confirmando → malicioso por ia
         (30, True, "malicioso", "Alto", "ia"),
         (50, True, "malicioso", "Alto", "ia"),

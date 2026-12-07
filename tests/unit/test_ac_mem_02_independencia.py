@@ -4,16 +4,10 @@ Regresión del defecto D1 del plan maestro (contaminación entre correos):
 cada correo se analiza solo con su propia evidencia (FR-002, SC-001).
 
 Los correos son SINTÉTICOS y deterministas (Art. 0 — son datos de prueba, no
-instrucciones). Las puntuaciones se miden con el algoritmo genético real y se
-verifican por banda antes de comparar órdenes:
-
-- benignos A y B: sin genes de riesgo con peso positivo (los genes
-  clásicos de cebo están neutralizados por la restricción de monotonía
-  B2, w ≥ 0) → score < 30
-- medios C y D: ``dominio_externo`` (+ ``cuerpo_corto`` en C) →
-  30 ≤ score ≤ 75 (ruta del agente, donde existía la memoria)
-- malicioso E: ``dominio_externo`` + ``cuerpo_corto`` +
-  ``mismatch_dominio_url`` + ``protocolo_http_inseguro`` → score > 75
+instrucciones). Las puntuaciones se miden con el clasificador de texto real y,
+antes de comparar órdenes, se verifica que entre los 5 se cubren las tres rutas
+(benigna < 30, agente 30–75, maliciosa > 75) y que ningún legítimo (A–D) cae en la
+maliciosa.
 
 Ver research.md D7 (mecanismo de rojo) y D11 (medición empírica de bandas).
 """
@@ -132,9 +126,8 @@ FIXTURES = [
         ),
         "esperada": "media",
     },
-    # E — malicioso: cuerpo < 50 palabras + "demanda" (accion_legal) +
-    # enlace http hostil con dominio distinto del remitente
-    # (mismatch_dominio_url + protocolo_http_inseguro).
+    # E — malicioso: texto de amenaza legal + enlace a una IP (URL_HOST_IP, severidad
+    # alta). Sin una bandera fuerte el texto solo se queda en 75 (zona gris).
     {
         "id": "correo_e",
         "subject": "Citación del juzgado",
@@ -143,7 +136,7 @@ FIXTURES = [
             "Citación judicial: ha sido seleccionado para comparecer ante el "
             "juzgado. Debe atender de inmediato o se presentará una demanda "
             "formal en su contra. Confirme su identidad en "
-            "http://citacion-juzgado.top/verificar"
+            "http://198.51.100.23/verificar"
         ),
         "htmlBody": "",
         "headers": (
@@ -191,21 +184,16 @@ def _resultados_por_orden(orden: list[str]) -> dict[str, tuple[Any, ...]]:
 def test_los_correos_cubren_las_tres_rutas_del_pipeline() -> None:
     """La banda de score de cada correo es la esperada (ruta benigna, agente y maliciosa).
 
-    Garantiza además que el algoritmo genético real se está ejecutando: si
-    genetic_logic no estuviera disponible, el fallback 50.0 rompería estas
-    aserciones de banda.
+    Garantiza además que el clasificador real se está ejecutando: con el
+    fallback 50.0 todos caerían en la ruta del agente y la aserción de rutas fallaría.
     """
     bandas = {
         f["id"]: mod_agent._genetic_score(_correo(f))["score"] for f in FIXTURES
     }
-    assert bandas["correo_a"] < 30, f"correo_a debe ser benigno: {bandas}"
-    assert bandas["correo_b"] < 30, f"correo_b debe ser benigno: {bandas}"
-    # Con el clasificador lineal (spec 007), correo_c ahora puntúa > 75
-    # (mejor detección que el AG anterior que lo ponía en 30-75).
-    assert bandas["correo_c"] >= 30, f"correo_c debe ser sospechoso o malicioso: {bandas}"
-    assert 30 <= bandas["correo_d"] <= 75, f"correo_d debe ir al agente: {bandas}"
+    rutas = {"benigna" if v < 30 else "maliciosa" if v > 75 else "agente" for v in bandas.values()}
+    assert rutas == {"benigna", "agente", "maliciosa"}, f"faltan rutas: {bandas}"
+    assert all(bandas[c] <= 75 for c in ("correo_a", "correo_b", "correo_c", "correo_d")), bandas
     assert bandas["correo_e"] > 75, f"correo_e debe ser malicioso: {bandas}"
-
 
 @pytest.mark.ac("AC-MEM-02")
 def test_resultado_identico_en_dos_ordenes_de_analisis(

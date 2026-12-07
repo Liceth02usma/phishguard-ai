@@ -1,0 +1,434 @@
+{
+  "dataset_metadata": {
+    "contexto": "Empresarial / Corporativo",
+    "total_correos": 45,
+    "distribucion": {
+      "malignos": 15,
+      "zona_gris": 15,
+      "zona_segura": 15
+    },
+    "nota_seguridad": "Los indicadores (URLs, IPs, dominios) en la categoría maligna utilizan espacios de nombres reservados (RFC 2606 / RFC 5737) y patrones estructurales típicos de amenazas para evaluación de modelos sin riesgo operativo real."
+  },
+  "correos": [
+    {
+      "id": "MAL-01",
+      "categoria": "maligno",
+      "remitente": "soporte-it@micros0ft-security-update.com",
+      "destinatario": "empleado@empresa.com",
+      "asunto": "URGENTE: Expiración de contraseña de Office 365 en 2 horas",
+      "cuerpo": "Estimado usuario, su credencial corporativa caduca hoy. Para evitar la suspensión de su buzón, valide su sesión inmediatamente en el portal seguro: http://198.51.100.42/owa/auth/login.aspx?id=884920",
+      "indicadores_riesgo": ["http://198.51.100.42/owa/auth/login.aspx?id=884920", "198.51.100.42", "micros0ft-security-update.com"],
+      "tecnica": "Typosquatting + IP directa en enlace de credenciales"
+    },
+    {
+      "id": "MAL-02",
+      "categoria": "maligno",
+      "remitente": "facturacion@dian-gov-co-tramites.xyz",
+      "destinatario": "contabilidad@empresa.com",
+      "asunto": "Notificación de Embargo Preventivo - Resolución 49201",
+      "cuerpo": "Se ha emitido una orden de retención sobre sus cuentas bancarias por inconsistencias fiscales. Descargue el expediente adjunto en formato ejecutables comprimido para presentar descargos: https://dian-gov-co-tramites.xyz/descargas/Resolucion_49201.zip",
+      "indicadores_riesgo": ["https://dian-gov-co-tramites.xyz/descargas/Resolucion_49201.zip", "dian-gov-co-tramites.xyz"],
+      "tecnica": "Suplantación gubernamental + TLD de alto riesgo (.xyz) + descarga de archivo comprimido"
+    },
+    {
+      "id": "MAL-03",
+      "categoria": "maligno",
+      "remitente": "envios@dhl-express-tracking-alert.top",
+      "destinatario": "recepcion@empresa.com",
+      "asunto": "Paquete retenido en aduana - Pago de arancel pendiente (Guía #992831)",
+      "cuerpo": "Su envío corporativo requiere un pago de $4.50 USD por liberación aduanera. Complete el formulario con tarjeta corporativa aquí: http://203.0.113.88:8080/pay/dhl-customs",
+      "indicadores_riesgo": ["http://203.0.113.88:8080/pay/dhl-customs", "203.0.113.88", "dhl-express-tracking-alert.top"],
+      "tecnica": "Puerto no estándar (8080) + IP literal + suplantación logística"
+    },
+    {
+      "id": "MAL-04",
+      "categoria": "maligno",
+      "remitente": "ceo.office@empresa-corp-exec.net",
+      "destinatario": "tesoreria@empresa.com",
+      "asunto": "Transferencia confidencial urgente - Adquisición en curso",
+      "cuerpo": "Estoy en reunión con auditores y no puedo atender llamadas. Necesito que proceses una transferencia SPEI/SWIFT hoy mismo a este proveedor. Revisa las instrucciones cifradas en: https://bit.ly/3xFakeMalwareLink99",
+      "indicadores_riesgo": ["https://bit.ly/3xFakeMalwareLink99", "empresa-corp-exec.net"],
+      "tecnica": "BEC (Business Email Compromise) + acortador de URL ofuscado"
+    },
+    {
+      "id": "MAL-05",
+      "categoria": "maligno",
+      "remitente": "alertas@bancolombia-seguridad-empresas.info",
+      "destinatario": "finanzas@empresa.com",
+      "asunto": "Bloqueo preventivo de Token Empresarial",
+      "cuerpo": "Detectamos un acceso desde una IP no reconocida (185.220.101.4). Si no fue usted, sincronice su token físico ingresando a: https://bancolombia-seguridad-empresas.info/sucursalvirtual/empresas/",
+      "indicadores_riesgo": ["https://bancolombia-seguridad-empresas.info/sucursalvirtual/empresas/", "185.220.101.4", "bancolombia-seguridad-empresas.info"],
+      "tecnica": "Phishing bancario corporativo + dominio lookalike"
+    },
+    {
+      "id": "MAL-06",
+      "categoria": "maligno",
+      "remitente": "docusign-system@docs-share-cloud.ru",
+      "destinatario": "legal@empresa.com",
+      "asunto": "Documento listo para firma: Contrato_Confidencialidad_2026.pdf.iso",
+      "cuerpo": "El departamento jurídico ha compartido un acuerdo para su rúbrica digital. Acceda al visor de documentos: http://192.0.2.155/viewer/doc.php?token=aHR0cDovL21hbHdhcmU=",
+      "indicadores_riesgo": ["http://192.0.2.155/viewer/doc.php?token=aHR0cDovL21hbHdhcmU=", "192.0.2.155", "docs-share-cloud.ru"],
+      "tecnica": "Doble extensión (.pdf.iso) + parámetro Base64 sospechoso"
+    },
+    {
+      "id": "MAL-07",
+      "categoria": "maligno",
+      "remitente": "scanner@empresa.com",
+      "destinatario": "gerencia@empresa.com",
+      "asunto": "Documento escaneado desde HP-LaserJet-04 (IMG_20261206.html)",
+      "cuerpo": "Adjunto encontrará el escaneo solicitado en formato web interactivo. Para visualizarlo inicie sesión con su cuenta de red en: http://198.51.100.201/scandoc/index.html",
+      "indicadores_riesgo": ["http://198.51.100.201/scandoc/index.html", "198.51.100.201"],
+      "tecnica": "Spoofing interno de impresora + HTML smuggling / phishing"
+    },
+    {
+      "id": "MAL-08",
+      "categoria": "maligno",
+      "remitente": "nomina@rrhh-beneficios-2026.tk",
+      "destinatario": "empleados@empresa.com",
+      "asunto": "Actualización de tabla salarial y bono navideño",
+      "cuerpo": "Consulte el nuevo tabulador salarial aplicable a partir de este mes descargando la hoja de cálculo con macros habilitadas: https://rrhh-beneficios-2026.tk/files/Tabulador_2026.xlsm",
+      "indicadores_riesgo": ["https://rrhh-beneficios-2026.tk/files/Tabulador_2026.xlsm", "rrhh-beneficios-2026.tk"],
+      "tecnica": "TLD gratuito abusado (.tk) + archivo XLSM malicioso"
+    },
+    {
+      "id": "MAL-09",
+      "categoria": "maligno",
+      "remitente": "admin@aws-billing-console-alert.com",
+      "destinatario": "devops@empresa.com",
+      "asunto": "AWS Account Suspended: Overdue Balance $1,420.50",
+      "cuerpo": "Su instancia EC2 en us-east-1 será terminada en 4 horas por fallo en el método de pago. Actualice su IAM y facturación en: http://203.0.113.19/aws-signin/console",
+      "indicadores_riesgo": ["http://203.0.113.19/aws-signin/console", "203.0.113.19", "aws-billing-console-alert.com"],
+      "tecnica": "Robo de credenciales cloud + IP directa"
+    },
+    {
+      "id": "MAL-10",
+      "categoria": "maligno",
+      "remitente": "voicemail@cisco-unity-msg.xyz",
+      "destinatario": "ventas@empresa.com",
+      "asunto": "Nuevo mensaje de voz recibido (Duración: 00:48s)",
+      "cuerpo": "Tiene una grabación pendiente del número +57 601 555 0199. Escuche el audio en nuestro reproductor web: https://cisco-unity-msg.xyz/play.php?file=msg_991.vbs",
+      "indicadores_riesgo": ["https://cisco-unity-msg.xyz/play.php?file=msg_991.vbs", "cisco-unity-msg.xyz"],
+      "tecnica": "Señuelo de buzón de voz + payload VBS"
+    },
+    {
+      "id": "MAL-11",
+      "categoria": "maligno",
+      "remitente": "zoom-meetings@us02web-zoom-update.com",
+      "destinatario": "equipo@empresa.com",
+      "asunto": "Actualización crítica del cliente Zoom requerida para unirse a la sala",
+      "cuerpo": "Su versión de Zoom es incompatible con el cifrado de la reunión de directorio. Instale el parche oficial aquí: http://192.0.2.88/ZoomInstaller_Patch.exe",
+      "indicadores_riesgo": ["http://192.0.2.88/ZoomInstaller_Patch.exe", "192.0.2.88", "us02web-zoom-update.com"],
+      "tecnica": "Distribución directa de ejecutable (.exe) vía IP"
+    },
+    {
+      "id": "MAL-12",
+      "categoria": "maligno",
+      "remitente": "notificaciones@camara-comercio-renovacion.site",
+      "destinatario": "administracion@empresa.com",
+      "asunto": "Multa por extemporaneidad en renovación de Registro Mercantil",
+      "cuerpo": "Evite sanciones legales descargando el recibo de pago oficial y el certificado digital en el siguiente enlace seguro: https://camara-comercio-renovacion.site/certificado.scr",
+      "indicadores_riesgo": ["https://camara-comercio-renovacion.site/certificado.scr", "camara-comercio-renovacion.site"],
+      "tecnica": "Ejecutable disfrazado (.scr) + dominio fraudulento"
+    },
+    {
+      "id": "MAL-13",
+      "categoria": "maligno",
+      "remitente": "security@google-workspace-verify.org",
+      "destinatario": "it@empresa.com",
+      "asunto": "Alerta de inicio de sesión desde dispositivo desconocido (Linux x86_64)",
+      "cuerpo": "Alguien intentó acceder a su cuenta de administrador desde Moscú, Rusia. Revoque el acceso de inmediato: http://198.51.100.77/accounts/ServiceLogin?continue=workspace",
+      "indicadores_riesgo": ["http://198.51.100.77/accounts/ServiceLogin?continue=workspace", "198.51.100.77", "google-workspace-verify.org"],
+      "tecnica": "Phishing de administrador + IP literal"
+    },
+    {
+      "id": "MAL-14",
+      "categoria": "maligno",
+      "remitente": "facturas@sap-ariba-network-portal.com",
+      "destinatario": "compras@empresa.com",
+      "asunto": "Orden de Compra #PO-7748291 rechazada - Acción requerida",
+      "cuerpo": "El proveedor ha modificado los datos bancarios de la orden #PO-7748291. Apruebe los cambios en Ariba Network: https://sap-ariba-network-portal.com/Supplier/Auth?redirect=http://203.0.113.250",
+      "indicadores_riesgo": ["https://sap-ariba-network-portal.com/Supplier/Auth?redirect=http://203.0.113.250", "203.0.113.250", "sap-ariba-network-portal.com"],
+      "tecnica": "Open redirect encadenado hacia IP maliciosa"
+    },
+    {
+      "id": "MAL-15",
+      "categoria": "maligno",
+      "remitente": "noreply@wetransfer-files-download.click",
+      "destinatario": "marketing@empresa.com",
+      "asunto": "Agencia Creativa te envió archivos (Artes_Campaña_Q4.zip)",
+      "cuerpo": "Los archivos estarán disponibles por 24 horas. Haga clic para descargar el paquete completo: https://wetransfer-files-download.click/dl/98234712/payload.js",
+      "indicadores_riesgo": ["https://wetransfer-files-download.click/dl/98234712/payload.js", "wetransfer-files-download.click"],
+      "tecnica": "TLD .click + descarga de script malicioso (.js)"
+    },
+    {
+      "id": "GRIS-01",
+      "categoria": "zona_gris",
+      "remitente": "encuestas@medallia-cliente-satisfaccion.com",
+      "destinatario": "gerente@empresa.com",
+      "asunto": "URGENTE: Tu opinión sobre el servicio ejecutivo es vital hoy",
+      "cuerpo": "Hola, como cliente corporativo te pedimos completar esta encuesta de 2 minutos sobre tu última atención bancaria. Haz clic aquí antes de que expire el enlace: https://survey.medallia.com/empresa-feedback?token=99281",
+      "por_que_falla_lineal": "Contiene palabras disparadoras de phishing ('URGENTE', 'bancaria', 'expire el enlace', '?token=') pero es una plataforma legítima de encuestas subcontratada."
+    },
+    {
+      "id": "GRIS-02",
+      "categoria": "zona_gris",
+      "remitente": "no-reply@sendgrid-mail-router.net",
+      "destinatario": "usuario@empresa.com",
+      "asunto": "Restablecimiento de contraseña solicitado para su cuenta en Portal de Proveedores",
+      "cuerpo": "Recibimos una solicitud para cambiar su clave de acceso. Si usted no realizó esta acción, haga clic aquí para cancelar y asegurar su cuenta inmediatamente: https://url7821.proveedor-erp.com/ls/click?upn=u001.xyz123",
+      "por_que_falla_lineal": "Usa subdominio de tracking con hash largo y lenguaje de urgencia idéntico al phishing de credenciales, pero corresponde a un flujo real de reset enviado por SendGrid."
+    },
+    {
+      "id": "GRIS-03",
+      "categoria": "zona_gris",
+      "remitente": "carlos.mendoza@consultora-externa.co",
+      "destinatario": "finanzas@empresa.com",
+      "asunto": "Fwd: Factura pendiente de pago + cambio de cuenta bancaria",
+      "cuerpo": "Hola equipo, reenvío la factura de este mes. Por favor tener en cuenta que cambiamos de banco este trimestre, adjunto el certificado bancario nuevo en el enlace de Drive: https://drive.google.com/file/d/1A2B3C4D5E/view",
+      "por_que_falla_lineal": "Imita el patrón clásico de ataque BEC (cambio de cuenta bancaria + factura), pero proviene de un proveedor real legítimo."
+    },
+    {
+      "id": "GRIS-04",
+      "categoria": "zona_gris",
+      "remitente": "alertas-seguridad@knowbe4-training.com",
+      "destinatario": "analista@empresa.com",
+      "asunto": "Acción Requerida: Bono de desempeño 2026 disponible para reclamar",
+      "cuerpo": "Felicitaciones, has sido seleccionado para un incentivo especial. Ingresa tus credenciales corporativas en el portal de beneficios para validar tu identidad: https://login.empresa-beneficios-internos.com/auth",
+      "por_que_falla_lineal": "Es una simulación autorizada de phishing (awareness training) contratada por RRHH; el texto y estructura son maliciosos a propósito pero el correo es autorizado."
+    },
+    {
+      "id": "GRIS-05",
+      "categoria": "zona_gris",
+      "remitente": "soporte@herramienta-saas-nueva.io",
+      "destinatario": "ventas@empresa.com",
+      "asunto": "Tu prueba gratuita expira en 24 horas - Actualiza tu tarjeta ahora",
+      "cuerpo": "Evita la pérdida de tus datos y contactos comerciales. Ingresa tu método de pago corporativo hoy mismo en: https://app.herramienta-saas-nueva.io/billing/upgrade?utm_source=email",
+      "por_que_falla_lineal": "Vocabulario agresivo de marketing B2B ('expira en 24 horas', 'pérdida de tus datos', 'ingresa tu tarjeta') que puntúa alto en clasificadores de spam/phishing."
+    },
+    {
+      "id": "GRIS-06",
+      "categoria": "zona_gris",
+      "remitente": "notificaciones@docusign.net",
+      "destinatario": "director@empresa.com",
+      "asunto": "Juan Pérez te envió un documento para revisar y firmar",
+      "cuerpo": "Juan Pérez (juan.perez@gmail.com) te ha enviado 'Acuerdo_Comercial_Final.pdf'. Haz clic en el botón para revisar el documento: https://na4.docusign.net/Member/EmailStart.aspx?a=12345",
+      "por_que_falla_lineal": "Remitente externo gratuito (@gmail.com) pidiendo firma urgente vía enlace; vector frecuente de phishing, aunque el correo en sí proviene de la infraestructura real de DocuSign."
+    },
+    {
+      "id": "GRIS-07",
+      "categoria": "zona_gris",
+      "remitente": "it-helpdesk@empresa.com",
+      "destinatario": "todos@empresa.com",
+      "asunto": "Mantenimiento de VPN: Descargue e instale el nuevo certificado raíz",
+      "cuerpo": "Estimados, hoy a las 18:00 migraremos el servidor VPN. Descarguen el instalador desde nuestro servidor interno http://10.24.12.5/vpn/cert_installer.exe y ejecútenlo como administrador.",
+      "por_que_falla_lineal": "Contiene una IP privada literal y enlace directo a un .exe con instrucción de ejecutar como administrador, pero es un correo legítimo de TI interna."
+    },
+    {
+      "id": "GRIS-08",
+      "categoria": "zona_gris",
+      "remitente": "cobranzas@bufete-abogados-asociados.com",
+      "destinatario": "legal@empresa.com",
+      "asunto": "Segundo aviso prejurídico - Mora en obligación comercial #8821",
+      "cuerpo": "De no recibir soporte de pago en las próximas 48 horas procederemos con el reporte en centrales de riesgo. Descargue el estado de cuenta detallado aquí: https://portal.bufete-abogados-asociados.com/estado/8821",
+      "por_que_falla_lineal": "Tono coercitivo y amenazas legales ('48 horas', 'centrales de riesgo') típicas de extorsión/phishing, pero es una gestión de cobranza B2B real."
+    },
+    {
+      "id": "GRIS-09",
+      "categoria": "zona_gris",
+      "remitente": "newsletter@tech-trends-digest.substack.com",
+      "destinatario": "ingeniero@empresa.com",
+      "asunto": "Cómo los atacantes bypassan MFA usando proxies inversos (Evilginx)",
+      "cuerpo": "En esta edición analizamos payloads como http://evil-login-example.com/auth y técnicas de robo de cookies de sesión en entornos Microsoft 365. Lee el artículo completo en Substack.",
+      "por_que_falla_lineal": "Contiene palabras clave de malware/phishing ('bypassan MFA', 'robo de cookies', 'http://evil-login...') dentro de un boletín técnico educativo legítimo."
+    },
+    {
+      "id": "GRIS-10",
+      "categoria": "zona_gris",
+      "remitente": "acceso@portal-proveedores-cliente.com",
+      "destinatario": "licitaciones@empresa.com",
+      "asunto": "Invitación a licitación privada - Valide su cuenta antes del cierre",
+      "cuerpo": "Su empresa ha sido invitada a cotizar. Para descargar los pliegos técnicos debe activar su usuario temporal ingresando su correo y contraseña en: https://sso.portal-proveedores-cliente.com/login",
+      "por_que_falla_lineal": "Dominio externo desconocido solicitando creación/activación de credenciales con fecha límite cercana, indistinguible léxicamente de phishing de credenciales."
+    },
+    {
+      "id": "GRIS-11",
+      "categoria": "zona_gris",
+      "remitente": "descuentos@alianzas-corporativas-vip.com",
+      "destinatario": "empleado@empresa.com",
+      "asunto": "Beneficio exclusivo empleados: 50% OFF en vuelos solo por hoy",
+      "cuerpo": "Por convenio con tu empresa, accede a tarifas preferenciales ingresando tu código de empleado y correo corporativo en este enlace promocional: https://bit.ly/alianza-vuelos-2026",
+      "por_que_falla_lineal": "Usa acortador bit.ly, solicita código de empleado y usa urgencia promocional ('solo por hoy'), pero es un convenio real de bienestar."
+    },
+    {
+      "id": "GRIS-12",
+      "categoria": "zona_gris",
+      "remitente": "auditoria-externa@firma-contable-partner.com",
+      "destinatario": "contador@empresa.com",
+      "asunto": "Solicitud urgente de balances y declaración de renta (Cierre fiscal)",
+      "cuerpo": "Hola, necesitamos que subas hoy los auxiliares contables y extractos bancarios a nuestra carpeta segura antes de las 5 PM: https://firma-contable-partner.sharefile.com/r-99283741",
+      "por_que_falla_lineal": "Pide información financiera altamente sensible ('extractos bancarios', 'declaración de renta') con urgencia hacia un dominio externo."
+    },
+    {
+      "id": "GRIS-13",
+      "categoria": "zona_gris",
+      "remitente": "security-noreply@github.com",
+      "destinatario": "desarrollador@empresa.com",
+      "asunto": "[GitHub] A third-party OAuth application has been added to your account",
+      "cuerpo": "Hey dev-user, a new OAuth app (CI-Deploy-Bot) was authorized with repo scope. If this was unexpected, revoke access immediately at https://github.com/settings/connections/applications/88291",
+      "por_que_falla_lineal": "Notificación legítima de seguridad cuya redacción ('If this was unexpected, revoke access immediately') es idéntica a las plantillas de phishing."
+    },
+    {
+      "id": "GRIS-14",
+      "categoria": "zona_gris",
+      "remitente": "noreply@workday-hr-notifications.com",
+      "destinatario": "jefe@empresa.com",
+      "asunto": "Tiene 1 aprobación pendiente de reembolso de gastos",
+      "cuerpo": "Un miembro de su equipo ha cargado un recibo por $1,850.00 USD. Inicie sesión en el módulo financiero para aprobar o rechazar: https://wd5.myworkday.com/empresa/d/home.htmld",
+      "por_que_falla_lineal": "Solicita inicio de sesión para aprobar un monto monetario elevado desde un dominio de notificación distinto al dominio principal de la empresa."
+    },
+    {
+      "id": "GRIS-15",
+      "categoria": "zona_gris",
+      "remitente": "soporte@facturacion-electronica-dian-operador.com",
+      "destinatario": "recepcion-facturas@empresa.com",
+      "asunto": "Acuse de recibo documento electrónico FE-99281 (XML + PDF)",
+      "cuerpo": "Se ha generado un documento electrónico a su nombre. Puede validar la representación gráfica y descargar el contenedor ZIP en el portal del operador tecnológico: https://catalogo-vpfe.operador-autorizado.co/doc/99281",
+      "por_que_falla_lineal": "Incluye palabras como 'DIAN', 'documento electrónico', 'descargar ZIP' en un dominio de un operador tecnológico tercero."
+    },
+    {
+      "id": "SEG-01",
+      "categoria": "zona_segura",
+      "remitente": "laura.gomez@empresa.com",
+      "destinatario": "pedro.martinez@empresa.com",
+      "asunto": "Minuta de reunión de seguimiento - Proyecto Atlas",
+      "cuerpo": "Hola Pedro, te comparto los acuerdos de la sesión de hoy: 1. Revisar el cronograma de entregas con logística. 2. Confirmar asistencia al comité del jueves a las 10:00 AM. Quedo atenta a tus comentarios.",
+      "caracteristicas_seguras": "Comunicación interna estándar sin enlaces ni solicitudes de credenciales."
+    },
+    {
+      "id": "SEG-02",
+      "categoria": "zona_segura",
+      "remitente": "recursos.humanos@empresa.com",
+      "destinatario": "todos@empresa.com",
+      "asunto": "Recordatorio: Horario laboral viernes previo a festivo",
+      "cuerpo": "Estimado equipo, les recordamos que este viernes la jornada laboral finalizará a las 3:00 PM. Les deseamos un excelente descanso en familia. Cordialmente, Gestión Humana.",
+      "caracteristicas_seguras": "Anuncio corporativo informativo sin llamadas a la acción externas."
+    },
+    {
+      "id": "SEG-03",
+      "categoria": "zona_segura",
+      "remitente": "andres.silva@empresa.com",
+      "destinatario": "mariana.ruiz@empresa.com",
+      "asunto": "Re: Propuesta comercial cliente Grupo Norte",
+      "cuerpo": "Hola Mariana, ya ajusté los márgenes en la pestaña de costos según lo que hablamos ayer. Revisemos la presentación mañana antes de enviársela al cliente. Saludos.",
+      "caracteristicas_seguras": "Hilo de conversación interno normal entre colegas."
+    },
+    {
+      "id": "SEG-04",
+      "categoria": "zona_segura",
+      "remitente": "reservas@hotel-ejecutivo-bogota.com",
+      "destinatario": "viajes@empresa.com",
+      "asunto": "Confirmación de reserva #44910 - Sr. Ricardo Castro",
+      "cuerpo": "Agradecemos su preferencia. Confirmamos la habitación estándar para el check-in el 14 de diciembre y check-out el 16 de diciembre. El pago ya fue procesado mediante convenio corporativo.",
+      "caracteristicas_seguras": "Confirmación transaccional clara sin solicitud de datos ni enlaces sospechosos."
+    },
+    {
+      "id": "SEG-05",
+      "categoria": "zona_segura",
+      "remitente": "sistemas@empresa.com",
+      "destinatario": "soporte-nivel2@empresa.com",
+      "asunto": "Reporte semanal de disponibilidad de servidores (99.98%)",
+      "cuerpo": "Buenos días, durante la última semana los servicios core operaron sin incidentes críticos. El respaldo nocturno se completó dentro de la ventana programada.",
+      "caracteristicas_seguras": "Reporte operativo interno de rutina."
+    },
+    {
+      "id": "SEG-06",
+      "categoria": "zona_segura",
+      "remitente": "camila.ortiz@empresa.com",
+      "destinatario": "compras@empresa.com",
+      "asunto": "Solicitud de papelería y suministros para piso 4",
+      "cuerpo": "Hola equipo, por favor nos ayudan con el pedido mensual de resmas de papel carta, marcadores borrables y café para la sala de juntas del cuarto piso. Muchas gracias.",
+      "caracteristicas_seguras": "Solicitud administrativa interna cotidiana."
+    },
+    {
+      "id": "SEG-07",
+      "categoria": "zona_segura",
+      "remitente": "calendar-notification@google.com",
+      "destinatario": "analista@empresa.com",
+      "asunto": "Invitación: Revisión de KPIs Q4 @ Lun 14 Dic 2026 9:00am - 10:00am",
+      "cuerpo": "Has sido invitado al siguiente evento: Revisión de KPIs Q4. Organizador: dario.lopez@empresa.com. Sala de conferencias B.",
+      "caracteristicas_seguras": "Notificación estándar de calendario corporativo."
+    },
+    {
+      "id": "SEG-08",
+      "categoria": "zona_segura",
+      "remitente": "jorge.navarro@proveedor-logistico.com",
+      "destinatario": "bodega@empresa.com",
+      "asunto": "Programación de entrega mercancía - Orden 1120",
+      "cuerpo": "Buen día, confirmamos que nuestro vehículo con placas WXY-123 estará arribando a su muelle de carga mañana martes entre las 8:00 AM y las 10:00 AM.",
+      "caracteristicas_seguras": "Coordinación logística B2B legítima."
+    },
+    {
+      "id": "SEG-09",
+      "categoria": "zona_segura",
+      "remitente": "diana.castillo@empresa.com",
+      "destinatario": "marketing@empresa.com",
+      "asunto": "Borrador de comunicado de prensa lanzamiento enero",
+      "cuerpo": "Equipo, les dejo en el texto las citas aprobadas por gerencia para el comunicado de enero. Por favor revísenlas y me indican si requieren algún ajuste de estilo.",
+      "caracteristicas_seguras": "Colaboración editorial interna sin indicadores de riesgo."
+    },
+    {
+      "id": "SEG-10",
+      "categoria": "zona_segura",
+      "remitente": "capacitacion@empresa.com",
+      "destinatario": "nuevos-ingresos@empresa.com",
+      "asunto": "Bienvenida e inducción corporativa - Agenda del lunes",
+      "cuerpo": "Bienvenidos a la compañía. El lunes los esperamos a las 8:30 AM en recepción para entregarles su carné de acceso y realizar el recorrido por las instalaciones.",
+      "caracteristicas_seguras": "Correo de onboarding presencial sin enlaces externos."
+    },
+    {
+      "id": "SEG-11",
+      "categoria": "zona_segura",
+      "remitente": "roberto.mendez@empresa.com",
+      "destinatario": "arquitectura@empresa.com",
+      "asunto": "Notas sobre optimización de consultas SQL en módulo de reportes",
+      "cuerpo": "Hola, agregué los índices compuestos en la tabla de transacciones históricas y el tiempo de respuesta bajó de 12 segundos a 450 milisegundos. Mañana lo pasamos a staging.",
+      "caracteristicas_seguras": "Comunicación técnica interna de desarrollo."
+    },
+    {
+      "id": "SEG-12",
+      "categoria": "zona_segura",
+      "remitente": "recepcion@empresa.com",
+      "destinatario": "sofia.vargas@empresa.com",
+      "asunto": "Visita en recepción",
+      "cuerpo": "Hola Sofía, te informo que ya se encuentra en recepción el señor Fernando Díaz de la empresa Consultores Asociados para su cita de las 11:00 AM.",
+      "caracteristicas_seguras": "Aviso operativo breve de recepción."
+    },
+    {
+      "id": "SEG-13",
+      "categoria": "zona_segura",
+      "remitente": "felipe.rojas@empresa.com",
+      "destinatario": "equipo-producto@empresa.com",
+      "asunto": "Resumen de entrevistas con usuarios de esta semana",
+      "cuerpo": "Hola a todos, completamos 8 sesiones de usabilidad. El hallazgo principal es que los usuarios prefieren exportar los reportes en CSV antes que en PDF. Lo discutimos en la planning.",
+      "caracteristicas_seguras": "Síntesis interna de investigación de producto."
+    },
+    {
+      "id": "SEG-14",
+      "categoria": "zona_segura",
+      "remitente": "mantenimiento@edificio-empresarial.com",
+      "destinatario": "administracion@empresa.com",
+      "asunto": "Aviso de fumigación preventiva zonas comunes - Sábado",
+      "cuerpo": "Estimados copropietarios, este sábado a partir de las 2:00 PM se realizará fumigación en pasillos y escaleras de emergencia. No afecta el interior de las oficinas.",
+      "caracteristicas_seguras": "Circular informativa de administración de edificio."
+    },
+    {
+      "id": "SEG-15",
+      "categoria": "zona_segura",
+      "remitente": "paula.jimenez@empresa.com",
+      "destinatario": "finanzas@empresa.com",
+      "asunto": "Legalización de viáticos viaje Medellín",
+      "cuerpo": "Hola, ya entregué en físico los recibos de alimentación y transporte terrestre correspondientes a mi visita a la sucursal de Medellín de la semana pasada. Gracias.",
+      "caracteristicas_seguras": "Trámite administrativo interno sin enlaces ni adjuntos ejecutables."
+    }
+  ]
+}

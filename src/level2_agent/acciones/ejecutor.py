@@ -47,12 +47,12 @@ def _dry_run_activo() -> bool:
 
 def _descripcion_ticket(entrada: EntradaAcciones) -> str:
     """Cuerpo del ticket: por qué el correo se considera peligroso, para el analista SOC."""
-    from src.api.indicadores import DESCRIPCIONES_INDICADORES
+    from src.api.indicadores import describir_indicador
 
     r = entrada.reporte
     score = r.score_final if r.score_final is not None else r.score_clasificador
     indicadores = "\n".join(
-        f"* {DESCRIPCIONES_INDICADORES.get(i, i)}" for i in (r.indicadores_phishing or [])
+        f"* {describir_indicador(i)}" for i in (r.indicadores_phishing or [])
     ) or "* (sin indicadores)"
     return (
         f"*Veredicto:* {entrada.veredicto} | *Severidad:* {entrada.nivel_severidad}"
